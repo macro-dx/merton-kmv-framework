@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from sqlalchemy import Column, DateTime, String, Text, create_engine
+from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine, func
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import PROJECT_ROOT, get_settings
@@ -36,6 +36,15 @@ class ModelRunAuditRow(Base):
     created_at = Column(DateTime(timezone=True), nullable=False)
     params_json = Column(Text, nullable=False)
     output_json = Column(Text, nullable=False)
+
+
+class BriefUsageRow(Base):
+    __tablename__ = "brief_usage"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_hash = Column(String(64), nullable=False, index=True)
+    ticker = Column(String(16), nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, index=True)
 
 
 def _resolve_db_url(raw_url: str) -> str:
@@ -120,3 +129,64 @@ def log_model_run(ticker: str, params: Dict[str, Any], output: Dict[str, Any]) -
         )
         db.commit()
     return run_id
+
+
+def check_brief_quota(
+    user_hash: str,
+    max_per_user: int = 2,
+    daily_global_cap: int = 50,
+) -> Dict[str, Any]:
+    """Check per-user lifetime quota and global 24h safety cap without consuming a credit."""
+    SessionLocal = _get_session_factory()
+    now = datetime.now(timezone.utc)
+    day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    with SessionLocal() as db:
+        user_used = (
+            db.query(func.count(BriefUsageRow.id))
+            .filter(BriefUsageRow.user_hash == user_hash)
+            .scalar()
+            or 0
+        )
+        global_today = (
+            db.query(func.count(BriefUsageRow.id))
+            .filter(BriefUsageRow.created_at >= day_start)
+            .scalar()
+            or 0
+        )
+    if user_used >= max_per_user:
+        return {
+            "allowed": False,
+            "used": int(user_used),
+            "limit": max_per_user,
+            "remaining": 0,
+            "reason": f"Usage limit reached ({user_used} of {max_per_user} briefs used).",
+        }
+    if global_today >= daily_global_cap:
+        return {
+            "allowed": False,
+            "used": int(user_used),
+            "limit": max_per_user,
+            "remaining": 0,
+            "reason": "Daily global generation limit reached. Please try again tomorrow.",
+        }
+    return {
+        "allowed": True,
+        "used": int(user_used),
+        "limit": max_per_user,
+        "remaining": max(0, max_per_user - int(user_used)),
+        "reason": "",
+    }
+
+
+def record_brief_usage(user_hash: str, ticker: str) -> None:
+    SessionLocal = _get_session_factory()
+    with SessionLocal() as db:
+        db.add(
+            BriefUsageRow(
+                user_hash=user_hash,
+                ticker=ticker,
+                created_at=datetime.now(timezone.utc),
+            )
+        )
+        db.commit()
+

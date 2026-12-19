@@ -45,6 +45,8 @@ const els = {
   stressContainer: document.getElementById("stress-matrix-container"),
   stressReadout: document.getElementById("stress-readout"),
   btnBrief: document.getElementById("btn-generate-brief"),
+  briefForm: document.getElementById("brief-form"),
+  briefCodeInput: document.getElementById("brief-access-code"),
   briefOutput: document.getElementById("brief-output"),
   sliderLtd: document.getElementById("slider-ltd"),
   sliderHorizon: document.getElementById("slider-horizon"),
@@ -215,7 +217,10 @@ function setupEvents() {
     await loadTickerSnapshot(state.currentTicker);
   });
 
-  els.btnBrief.addEventListener("click", generateCreditBrief);
+  els.briefForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    generateCreditBrief();
+  });
 }
 
 function renderTickerRail(etfFilter) {
@@ -351,6 +356,14 @@ function computeClientSideFallback(baseData, payload) {
 }
 
 async function generateCreditBrief() {
+  const accessCode = (els.briefCodeInput.value || "").trim();
+  if (!accessCode) {
+    els.briefOutput.hidden = false;
+    els.briefOutput.innerHTML = `<p class="muted-copy">Enter the access code provided with the application to generate a brief.</p>`;
+    els.briefCodeInput.focus();
+    return;
+  }
+
   els.btnBrief.disabled = true;
   els.btnBrief.textContent = "Generating...";
   els.briefOutput.hidden = false;
@@ -363,21 +376,28 @@ async function generateCreditBrief() {
   }
 
   try {
-    const resp = await fetch(`/api/v1/merton/${state.currentTicker}/brief`, { method: "POST" });
+    const resp = await fetch(`/api/v1/merton/${state.currentTicker}/brief`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ access_code: accessCode }),
+    });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.detail || "Unable to generate brief.");
 
-    const { brief, verification } = data;
+    const { brief, verification, usage } = data;
     const bulletsHtml = (brief.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join("");
-    const badge = verification.passed
+    const verifyText = verification.passed
       ? "All figures verified against current model outputs."
       : `Verification note: review ${verification.unverified_floats.join(", ")}.`;
+    const quotaText = usage
+      ? ` Remaining allowance: ${usage.remaining} of ${usage.limit}.`
+      : "";
 
     els.briefOutput.innerHTML = `
       <p><strong>${escapeHtml(brief.headline || "")}</strong></p>
       <ul>${bulletsHtml}</ul>
       <p><strong>Primary risk:</strong> ${escapeHtml(brief.key_risk || "")}</p>
-      <p class="muted-copy">${escapeHtml(badge)}</p>
+      <p class="muted-copy">${escapeHtml(verifyText + quotaText)}</p>
     `;
   } catch (err) {
     els.briefOutput.innerHTML = `<p class="muted-copy">${escapeHtml(err.message)}</p>`;

@@ -2,18 +2,21 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import re
 from typing import Any, Dict
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api.schemas import StressOverrideRequest
+from app.api.schemas import BriefRequest, StressOverrideRequest
 from app.config import CURATED_UNIVERSE, PROJECT_ROOT, get_settings
 from app.data.service import TickerNotAllowedError, run_structural_analysis
+from app.data.store import check_brief_quota, record_brief_usage
 from app.quant.merton_kmv import SolverParams
 
 settings = get_settings()
@@ -111,11 +114,40 @@ def run_custom_stress(req: StressOverrideRequest) -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail=f"Stress run failed: {exc}") from exc
 
 
+def _compute_user_hash(request: Request) -> str:
+    """Stable anonymized visitor fingerprint for per-user rate limiting."""
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    client_ip = forwarded or (request.client.host if request.client else "unknown")
+    user_agent = request.headers.get("user-agent", "")[:160]
+    raw = f"{client_ip}|{user_agent}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
 @app.post("/api/v1/merton/{ticker}/brief")
-def generate_verified_credit_brief(ticker: str) -> Dict[str, Any]:
-    """Generate an executive credit brief via OpenAI with automated numeric verification."""
+def generate_verified_credit_brief(
+    ticker: str,
+    body: BriefRequest,
+    request: Request,
+) -> Dict[str, Any]:
+    """Generate an executive credit brief gated by access code and per-user quota (max 2)."""
     if not settings.openai_api_key:
-        raise HTTPException(status_code=503, detail="OPENAI_API_KEY is not configured.")
+        raise HTTPException(status_code=503, detail="Credit brief service is not configured.")
+
+    expected_code = settings.brief_access_code.strip()
+    if not expected_code or not hmac.compare_digest(body.access_code.strip(), expected_code):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid access code. Use the code provided with the application.",
+        )
+
+    user_hash = _compute_user_hash(request)
+    quota = check_brief_quota(
+        user_hash=user_hash,
+        max_per_user=settings.brief_max_per_user,
+        daily_global_cap=settings.brief_daily_global_cap,
+    )
+    if not quota["allowed"]:
+        raise HTTPException(status_code=429, detail=quota["reason"])
 
     try:
         result = run_structural_analysis(ticker=ticker, model_mode="kmv_iterative")
@@ -163,7 +195,11 @@ def generate_verified_credit_brief(ticker: str) -> Dict[str, Any]:
             resp.raise_for_status()
             brief = json.loads(resp.json()["choices"][0]["message"]["content"])
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"OpenAI brief generation failed: {exc}") from exc
+        raise HTTPException(status_code=502, detail=f"Brief generation failed: {exc}") from exc
+
+    record_brief_usage(user_hash=user_hash, ticker=c["ticker"])
+    used_now = quota["used"] + 1
+    remaining_now = max(0, quota["limit"] - used_now)
 
     # Lightweight automated numeric audit check against ground truth
     text_blob = json.dumps(brief)
@@ -184,6 +220,11 @@ def generate_verified_credit_brief(ticker: str) -> Dict[str, Any]:
             "dd_cited_accurately": dd_str in text_blob,
             "unverified_floats": unverified,
             "passed": len(unverified) == 0,
+        },
+        "usage": {
+            "used": used_now,
+            "limit": quota["limit"],
+            "remaining": remaining_now,
         },
         "ground_truth": ground_truth,
     }

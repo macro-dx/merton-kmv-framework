@@ -122,3 +122,24 @@ def test_conflict_free_universe_allowlist():
     for forbidden in ("XOM", "CVX", "VST", "NRG", "EIX", "GEV", "JPM", "GS", "PUMP"):
         with pytest.raises(TickerNotAllowedError):
             validate_ticker(forbidden)
+
+
+def test_brief_usage_quota_enforces_two_per_user():
+    import uuid
+    from app.data.store import check_brief_quota, record_brief_usage
+
+    test_hash = f"pytest-user-{uuid.uuid4().hex}"
+    q0 = check_brief_quota(test_hash, max_per_user=2, daily_global_cap=500)
+    assert q0["allowed"] is True
+    assert q0["remaining"] == 2
+
+    record_brief_usage(test_hash, "CAT")
+    q1 = check_brief_quota(test_hash, max_per_user=2, daily_global_cap=500)
+    assert q1["allowed"] is True
+    assert q1["remaining"] == 1
+
+    record_brief_usage(test_hash, "DE")
+    q2 = check_brief_quota(test_hash, max_per_user=2, daily_global_cap=500)
+    assert q2["allowed"] is False
+    assert q2["remaining"] == 0
+

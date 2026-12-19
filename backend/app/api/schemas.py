@@ -17,3 +17,8 @@ class StressOverrideRequest(BaseModel):
     vol_method: Literal["sample", "ewma"] = "ewma"
     tail_df: float = Field(5.0, ge=3.0, le=30.0)
     drift_override: Optional[float] = Field(None, ge=-0.10, le=0.25)
+
+
+class BriefRequest(BaseModel):
+    access_code: str = Field(..., min_length=1, max_length=128)
+

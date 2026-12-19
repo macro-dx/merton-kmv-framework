@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     fred_api_key: str = ""
     massive_api_key: str = ""
     openai_api_key: str = ""
+    brief_access_code: str = "MERTON2026"
+    brief_max_per_user: int = 2
+    brief_daily_global_cap: int = 50
     database_url: str = f"sqlite:///{PROJECT_ROOT / 'data' / 'merton_kmv.db'}"
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 

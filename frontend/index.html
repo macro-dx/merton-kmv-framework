@@ -226,11 +226,22 @@
             <div class="brief-header">
               <div>
                 <h2>Credit summary brief</h2>
-                <p class="muted-copy">Generates a concise executive summary grounded strictly in the computed model outputs above.</p>
+                <p class="muted-copy">Generates a concise executive summary grounded strictly in the computed model outputs above (limited to 2 briefs per visitor).</p>
               </div>
-              <button type="button" id="btn-generate-brief" class="primary-btn">
-                Generate credit brief
-              </button>
+              <form id="brief-form" class="brief-controls">
+                <label for="brief-access-code" class="sr-only">Application access code</label>
+                <input
+                  type="password"
+                  id="brief-access-code"
+                  class="access-input"
+                  placeholder="Access code"
+                  autocomplete="off"
+                  required
+                />
+                <button type="submit" id="btn-generate-brief" class="primary-btn">
+                  Generate credit brief
+                </button>
+              </form>
             </div>
             <div id="brief-output" class="brief-content" hidden></div>
           </div>

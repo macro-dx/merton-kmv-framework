@@ -808,6 +808,35 @@ body {
   gap: 1rem;
 }
 
+.brief-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.access-input {
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  padding: 0.52rem 0.85rem;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--ink);
+  width: 165px;
+  transition: border-color 160ms var(--ease-out);
+}
+
+.access-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.access-input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-color: var(--ink);
+}
+
 .primary-btn {
   background: var(--ink);
   color: var(--accent-ink);
