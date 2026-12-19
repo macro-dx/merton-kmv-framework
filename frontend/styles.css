@@ -2,32 +2,34 @@
 
 :root {
   --bg: #ffffff;
-  --surface: #f6f6f4;
-  --surface-elevated: #fafaf9;
-  --surface-hover: #ecece9;
-  --border: #e6e6e2;
-  --border-strong: #d0d0ca;
-  --ink: #111111;
-  --ink-muted: #525252;
-  --accent: #111111;
-  --accent-ink: #ffffff;
+  --card: #ffffff;
+  --surface: #f4f4f5;
+  --surface-elevated: #fafafa;
+  --surface-hover: #e4e4e7;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --ink: #09090b;
+  --ink-muted: #71717a;
+  --accent: #18181b;
+  --accent-ink: #fafafa;
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 
   /* Semantic stress & risk palette (used strictly inside stress matrix & risk gauge) */
-  --risk-low-bg: #eef6f0;
-  --risk-low-ink: #14532d;
-  --risk-med-bg: #fef7e6;
+  --risk-low-bg: #f0fdf4;
+  --risk-low-ink: #166534;
+  --risk-med-bg: #fefce8;
   --risk-med-ink: #854d0e;
-  --risk-high-bg: #fdeeee;
+  --risk-high-bg: #fef2f2;
   --risk-high-ink: #991b1b;
 
   /* 3-step body type scale + architectural display title */
-  --text-display: clamp(1.85rem, 3.1vw, 2.5rem);
+  --text-display: clamp(1.85rem, 3.1vw, 2.4rem);
   --text-heading: 1.0625rem;
   --text-body: 0.9375rem;
   --text-sm: 0.8125rem;
 
-  --radius-card: 16px;
-  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-control: 8px;
   --radius-pill: 999px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -210,10 +212,11 @@ body {
 }
 
 .brief-col {
-  background: var(--surface);
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 1.2rem 1.35rem;
-  border-top: 2px solid var(--ink);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow-card);
 }
 
 .brief-col h2 {
@@ -425,7 +428,7 @@ body {
   outline-offset: 2px;
 }
 
-/* KPI Grid */
+/* KPI Grid — Uniform shadcn/ui Light Cards */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -433,10 +436,11 @@ body {
 }
 
 .kpi-surface {
-  background: var(--surface);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -445,19 +449,6 @@ body {
 
 .kpi-surface:hover {
   border-color: var(--border-strong);
-}
-
-.kpi-featured {
-  background: var(--ink);
-  color: var(--accent-ink);
-  border-color: var(--ink);
-}
-
-.kpi-featured .kpi-label,
-.kpi-featured .kpi-delta,
-.kpi-featured .kpi-rating-text,
-.kpi-featured .dd-gauge-labels {
-  color: rgba(255, 255, 255, 0.72);
 }
 
 .kpi-top-row {
@@ -527,8 +518,9 @@ body {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 2px solid #111111;
+  background: var(--ink);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--ink);
   transform: translate(-50%, -50%);
   transition: left 260ms var(--ease-out);
 }
@@ -537,6 +529,7 @@ body {
   display: flex;
   justify-content: space-between;
   font-size: 0.72rem;
+  color: var(--ink-muted);
 }
 
 /* Accessible Tabs with Scroll-Fade Affordance */
@@ -657,10 +650,11 @@ body {
 }
 
 .chart-panel {
-  background: var(--surface);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   padding: 1.35rem;
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -1026,10 +1020,11 @@ input[type="range"]:focus-visible {
 
 .methodology-note,
 .audit-block {
-  background: var(--surface);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   padding: 1.35rem;
+  box-shadow: var(--shadow-card);
 }
 
 .spec-list {
