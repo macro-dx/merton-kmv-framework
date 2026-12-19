@@ -273,7 +273,7 @@ async function recomputeWithOverrides() {
   };
 
   if (state.apiAvailable) {
-    els.overrideStatus.textContent = "Solving via FastAPI backend...";
+    els.overrideStatus.textContent = "Recomputing...";
     try {
       const resp = await fetch("/api/v1/merton/stress", {
         method: "POST",
@@ -284,7 +284,7 @@ async function recomputeWithOverrides() {
         const updated = await resp.json();
         state.currentData = updated;
         renderAll(updated);
-        els.overrideStatus.textContent = `Solved live via Python KMV engine (${updated.model.iterations} iter, residual ${updated.model.residual_error.toExponential(1)}).`;
+        els.overrideStatus.textContent = `Updated (${updated.model.iterations} iterations, residual ${updated.model.residual_error.toExponential(1)}).`;
         return;
       }
     } catch {
@@ -296,7 +296,7 @@ async function recomputeWithOverrides() {
   const updated = computeClientSideFallback(state.currentData, payload);
   state.currentData = updated;
   renderAll(updated);
-  els.overrideStatus.textContent = "Recomputed in-browser (static mode).";
+  els.overrideStatus.textContent = "Updated with custom assumptions.";
 }
 
 function normCdf(x) {
@@ -356,7 +356,7 @@ async function generateCreditBrief() {
   els.briefOutput.hidden = false;
 
   if (!state.apiAvailable) {
-    els.briefOutput.innerHTML = `<p class="muted-copy">Live OpenAI credit brief requires the FastAPI backend with OPENAI_API_KEY configured.</p>`;
+    els.briefOutput.innerHTML = `<p class="muted-copy">Executive brief generation is available when connected to the live model service.</p>`;
     els.btnBrief.disabled = false;
     els.btnBrief.textContent = "Generate credit brief";
     return;
@@ -370,8 +370,8 @@ async function generateCreditBrief() {
     const { brief, verification } = data;
     const bulletsHtml = (brief.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join("");
     const badge = verification.passed
-      ? "Numeric audit passed: all figures verified against solver output."
-      : `Numeric audit note: check ${verification.unverified_floats.join(", ")}.`;
+      ? "All figures verified against current model outputs."
+      : `Verification note: review ${verification.unverified_floats.join(", ")}.`;
 
     els.briefOutput.innerHTML = `
       <p><strong>${escapeHtml(brief.headline || "")}</strong></p>
@@ -395,7 +395,7 @@ function renderAll(data) {
   els.heading.textContent = `${company.name} (${company.ticker})`;
   els.meta.textContent = `${company.etf} ${company.sector} | Last price $${company.latest_price.toFixed(
     2
-  )} | Market cap $${company.market_cap_b.toFixed(1)}B | SEC ${audit.form_type} (${audit.filing_date})`;
+  )} | Market cap $${company.market_cap_b.toFixed(1)}B | Latest filing: ${audit.form_type} (${audit.filing_date})`;
 
   // Featured KPI 1: Distance-to-Default + Gauge
   els.kpiDd.textContent = `${model.distance_to_default.toFixed(2)}\u03c3`;
@@ -608,12 +608,12 @@ function renderAudit(audit, model) {
     .join(" | ");
 
   els.auditMetaList.innerHTML = `
-    <div><dt>Market data source</dt><dd>${escapeHtml(audit.market_source)}</dd></div>
-    <div><dt>Balance sheet source</dt><dd>${escapeHtml(audit.balance_sheet_source)} (${escapeHtml(audit.form_type)})</dd></div>
+    <div><dt>Price history</dt><dd>${escapeHtml(audit.market_source)}</dd></div>
+    <div><dt>Financial statements</dt><dd>${escapeHtml(audit.balance_sheet_source)} (${escapeHtml(audit.form_type)})</dd></div>
     <div><dt>Filing period end</dt><dd>${escapeHtml(audit.filing_date)}</dd></div>
     <div><dt>Treasury benchmark</dt><dd>${escapeHtml(audit.treasury_source)}</dd></div>
     <div><dt>Solver iterations / residual</dt><dd>${model.iterations} / ${model.residual_error.toExponential(2)}</dd></div>
-    <div><dt>XBRL tags</dt><dd style="font-weight:400;max-width:28ch;word-break:break-word;">${escapeHtml(tags || "N/A")}</dd></div>
+    <div><dt>Reported line items</dt><dd style="font-weight:400;max-width:28ch;word-break:break-word;">${escapeHtml(tags || "N/A")}</dd></div>
   `;
 }
 

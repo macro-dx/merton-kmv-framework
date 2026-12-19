@@ -36,7 +36,7 @@
         <div>
           <h1 id="exec-brief-heading">Structural Credit Default Engine</h1>
           <p class="exec-lead">
-            Translating daily equity prices and SEC XBRL balance sheets into forward-looking default probabilities, implied credit spreads, and macro stress scenarios.
+            Translating equity market prices and balance-sheet fundamentals into forward-looking default probabilities, implied credit spreads, and macro stress scenarios.
           </p>
         </div>
         <button type="button" id="btn-toggle-brief" class="brief-toggle-btn" aria-expanded="true" aria-controls="exec-brief-grid">
@@ -48,7 +48,7 @@
         <article class="brief-col">
           <h2>What this model does</h2>
           <p>
-            Implements both the Classic Merton (1974) simultaneous solver and the Moody's KMV iterative asset-volatility estimator. Equity is modeled as a call option on unobserved firm assets struck at a balance-sheet default barrier (short-term debt plus 50% of long-term debt), calibrated to live FRED Treasury yields and SEC EDGAR filings.
+            Estimates default risk using both the Classic Merton (1974) model and Moody's KMV iterative asset-volatility framework. Equity is treated as a call option on firm assets struck at a balance-sheet default barrier (short-term debt plus 50% of long-term debt), anchored to current Treasury yields and reported debt filings.
           </p>
         </article>
 
@@ -74,7 +74,7 @@
         <div class="issuer-identity">
           <h2 id="company-heading" class="issuer-title">Loading curated universe...</h2>
           <p id="company-meta" class="muted-copy">
-            Conflict-free universe: top 5 holdings by weight across XLP, XLI, and XLB.
+            Selected universe: top 5 holdings by weight across Consumer Staples (XLP), Industrials (XLI), and Materials (XLB).
           </p>
         </div>
 
@@ -225,8 +225,8 @@
           <div class="brief-strip">
             <div class="brief-header">
               <div>
-                <h2>AI-verified credit brief</h2>
-                <p class="muted-copy">Generates structured executive commentary and programmatically audits every cited figure against the solver output.</p>
+                <h2>Credit summary brief</h2>
+                <p class="muted-copy">Generates a concise executive summary grounded strictly in the computed model outputs above.</p>
               </div>
               <button type="button" id="btn-generate-brief" class="primary-btn">
                 Generate credit brief
@@ -244,7 +244,7 @@
             <div class="sliders-column">
               <h2>Structural parameter overrides</h2>
               <p class="muted-copy">
-                Drag sliders to stress-test barrier weights, default horizon, and tail thickness in real time. Recomputes via the live FastAPI solver when connected, or via an embedded Black-Scholes-Merton engine in static mode.
+                Adjust barrier weights, default horizon, and tail assumptions to test how capital structure and volatility shifts affect Distance-to-Default and implied ratings.
               </p>
 
               <div class="slider-group">
@@ -320,9 +320,9 @@
       <!-- Panel 3: Balance Sheet & Audit Trail -->
       <div role="tabpanel" id="panel-audit" aria-labelledby="tab-audit" hidden="until-found">
         <div class="panel-body">
-          <h2>Data lineage &amp; SEC EDGAR extraction</h2>
+          <h2>Data sources &amp; model diagnostics</h2>
           <p class="muted-copy">
-            Every model run records exact filing dates, XBRL accounting tags, Treasury series, and numerical solver residuals for independent review.
+            Underlying balance-sheet inputs, filing dates, benchmark yields, and numerical convergence diagnostics for independent review.
           </p>
 
           <div class="audit-grid">
