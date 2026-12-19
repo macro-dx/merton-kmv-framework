@@ -1,0 +1,51 @@
+name: Nightly Merton-KMV Snapshot Refresh
+
+on:
+  schedule:
+    # Runs Monday-Friday at 22:30 UTC (after US market close)
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-snapshots:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run numerical validation tests
+        run: pytest -v
+
+      - name: Generate curated 15-ticker snapshots (XLP, XLI, XLB)
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+        run: python backend/scripts/generate_snapshots.py
+
+      - name: Commit updated snapshots if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshots/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(snapshots): nightly Merton-KMV refresh ($(date -u +'%Y-%m-%d'))"
+            git push
+          else
+            echo "No snapshot changes detected."
+          fi
