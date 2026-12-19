@@ -1,14 +1,16 @@
 /**
- * Merton & KMV Structural Default Framework — Frontend Controller
+ * Merton & KMV Structural Default Framework — Interactive Frontend Controller
  *
- * Hybrid architecture:
- * 1. Loads pre-computed nightly snapshots (<150ms) from /snapshots/{TICKER}.json
- * 2. Calls live FastAPI endpoints (/api/v1/merton/stress & /brief) when available
- * 3. Falls back gracefully to client-side structural recalculation if hosted statically
+ * Features:
+ * - Executive brief toggle + 1-click curated XLP/XLI/XLB issuer strip
+ * - Interactive SVG rolling chart with crosshair scrubbing and date readout
+ * - Interactive 2D macro stress matrix with scenario detail inspector
+ * - Live FastAPI recomputation with client-side Black-Scholes-Merton fallback
  */
 
 const state = {
   summary: null,
+  sectorFilter: "ALL",
   currentTicker: "CAT",
   currentData: null,
   modelMode: "kmv_iterative",
@@ -16,24 +18,32 @@ const state = {
 };
 
 const els = {
+  btnToggleBrief: document.getElementById("btn-toggle-brief"),
+  execBriefGrid: document.getElementById("exec-brief-grid"),
   heading: document.getElementById("company-heading"),
   meta: document.getElementById("company-meta"),
-  sectorSelect: document.getElementById("sector-select"),
-  tickerSelect: document.getElementById("ticker-select"),
+  sectorRadios: document.querySelectorAll('input[name="sector-filter"]'),
+  tickerRail: document.getElementById("ticker-rail"),
   modeRadios: document.querySelectorAll('input[name="model-mode"]'),
   kpiDd: document.getElementById("kpi-dd"),
   kpiDdDelta: document.getElementById("kpi-dd-delta"),
-  kpiRating: document.getElementById("kpi-rating"),
+  kpiRatingPill: document.getElementById("kpi-rating-pill"),
+  ddGaugeMarker: document.getElementById("dd-gauge-marker"),
   kpiEdfFat: document.getElementById("kpi-edf-fat"),
   kpiEdfGauss: document.getElementById("kpi-edf-gauss"),
+  kpiRnPd: document.getElementById("kpi-rn-pd"),
   kpiVa: document.getElementById("kpi-va"),
   kpiSa: document.getElementById("kpi-sa"),
   kpiBarrier: document.getElementById("kpi-barrier"),
+  kpiBuffer: document.getElementById("kpi-buffer"),
   kpiSpread: document.getElementById("kpi-spread"),
   kpiLeverage: document.getElementById("kpi-leverage"),
   kpiGreeks: document.getElementById("kpi-greeks"),
+  kpiConvInline: document.getElementById("kpi-conv-inline"),
   historyChart: document.getElementById("history-chart"),
+  chartReadout: document.getElementById("chart-readout"),
   stressContainer: document.getElementById("stress-matrix-container"),
+  stressReadout: document.getElementById("stress-readout"),
   btnBrief: document.getElementById("btn-generate-brief"),
   briefOutput: document.getElementById("brief-output"),
   sliderLtd: document.getElementById("slider-ltd"),
@@ -63,7 +73,6 @@ async function init() {
   setupSliders();
   setupEvents();
 
-  // Check if FastAPI backend is reachable
   try {
     const h = await fetch("/health");
     state.apiAvailable = h.ok;
@@ -71,7 +80,6 @@ async function init() {
     state.apiAvailable = false;
   }
 
-  // Load curated universe summary snapshot
   const resp = await fetch("./snapshots/universe_summary.json");
   if (!resp.ok) {
     els.heading.textContent = "Unable to load curated universe snapshots";
@@ -82,12 +90,12 @@ async function init() {
     state.summary.generated_at
   ).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}`;
 
-  populateTickerSelect("ALL");
+  renderTickerRail("ALL");
   renderUniverseTable();
   await loadTickerSnapshot(state.currentTicker);
 }
 
-// --- Accessible Tabs (selection follows focus + beforematch sync) ---
+// --- Accessible Tabs ---
 
 function setupTabs() {
   const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
@@ -134,7 +142,7 @@ function setupTabs() {
   });
 }
 
-// --- Range Sliders with CSS Custom Property Sync ---
+// --- Sliders ---
 
 function syncSlider(input, labelEl, formatter) {
   const update = () => {
@@ -155,19 +163,34 @@ function setupSliders() {
   syncSlider(els.sliderTail, els.valTail, (v) => `${v.toFixed(1)}`);
 }
 
-// --- Event Listeners ---
+// --- Events ---
 
 function setupEvents() {
-  els.sectorSelect.addEventListener("change", () => {
-    populateTickerSelect(els.sectorSelect.value);
-    const first = els.tickerSelect.value;
-    if (first && first !== state.currentTicker) {
-      loadTickerSnapshot(first);
+  els.btnToggleBrief.addEventListener("click", () => {
+    const isHidden = els.execBriefGrid.hasAttribute("hidden");
+    if (isHidden) {
+      els.execBriefGrid.removeAttribute("hidden");
+      els.btnToggleBrief.textContent = "Hide brief";
+      els.btnToggleBrief.setAttribute("aria-expanded", "true");
+    } else {
+      els.execBriefGrid.setAttribute("hidden", "");
+      els.btnToggleBrief.textContent = "Show executive brief";
+      els.btnToggleBrief.setAttribute("aria-expanded", "false");
     }
   });
 
-  els.tickerSelect.addEventListener("change", () => {
-    loadTickerSnapshot(els.tickerSelect.value);
+  els.sectorRadios.forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (!radio.checked) return;
+      state.sectorFilter = radio.value;
+      renderTickerRail(state.sectorFilter);
+      const visible = state.summary.tickers.filter(
+        (t) => state.sectorFilter === "ALL" || t.etf === state.sectorFilter
+      );
+      if (visible.length > 0 && !visible.some((t) => t.ticker === state.currentTicker)) {
+        loadTickerSnapshot(visible[0].ticker);
+      }
+    });
   });
 
   els.modeRadios.forEach((radio) => {
@@ -195,32 +218,37 @@ function setupEvents() {
   els.btnBrief.addEventListener("click", generateCreditBrief);
 }
 
-function populateTickerSelect(etfFilter) {
-  const list = state.summary.tickers.filter(
-    (t) => etfFilter === "ALL" || t.etf === etfFilter
-  );
-  els.tickerSelect.innerHTML = "";
+function renderTickerRail(etfFilter) {
+  const list = state.summary.tickers
+    .filter((t) => etfFilter === "ALL" || t.etf === etfFilter)
+    .sort((a, b) => a.distance_to_default - b.distance_to_default);
+
+  els.tickerRail.innerHTML = "";
   for (const item of list) {
-    const opt = document.createElement("option");
-    opt.value = item.ticker;
-    opt.textContent = `${item.ticker} (${item.etf})  ${item.name}`;
-    els.tickerSelect.appendChild(opt);
-  }
-  if (list.some((t) => t.ticker === state.currentTicker)) {
-    els.tickerSelect.value = state.currentTicker;
-  } else if (list.length > 0) {
-    state.currentTicker = list[0].ticker;
-    els.tickerSelect.value = state.currentTicker;
+    const label = document.createElement("label");
+    label.className = "ticker-choice";
+    const checked = item.ticker === state.currentTicker ? "checked" : "";
+    label.innerHTML = `
+      <input type="radio" name="issuer-choice" value="${escapeHtml(item.ticker)}" ${checked} />
+      <span>${escapeHtml(item.ticker)} <small>${item.distance_to_default.toFixed(1)}&sigma;</small></span>
+    `;
+    const input = label.querySelector("input");
+    input.addEventListener("change", () => {
+      if (input.checked) loadTickerSnapshot(item.ticker);
+    });
+    els.tickerRail.appendChild(label);
   }
 }
 
-// --- Data Loading & Live Overrides ---
+// --- Data Loading & Live/Fallback Recomputation ---
 
 async function loadTickerSnapshot(ticker) {
   state.currentTicker = ticker;
-  els.tickerSelect.value = ticker;
   els.briefOutput.hidden = true;
   els.overrideStatus.textContent = "";
+
+  const matchingRadio = els.tickerRail.querySelector(`input[value="${ticker}"]`);
+  if (matchingRadio) matchingRadio.checked = true;
 
   const resp = await fetch(`./snapshots/${ticker}.json`);
   if (!resp.ok) return;
@@ -256,15 +284,70 @@ async function recomputeWithOverrides() {
         const updated = await resp.json();
         state.currentData = updated;
         renderAll(updated);
-        els.overrideStatus.textContent = `Solved live (${updated.model.iterations} iter, residual ${updated.model.residual_error.toExponential(1)}).`;
+        els.overrideStatus.textContent = `Solved live via Python KMV engine (${updated.model.iterations} iter, residual ${updated.model.residual_error.toExponential(1)}).`;
         return;
       }
     } catch {
-      // Fall through to static message
+      // Fall through to client-side fallback
     }
   }
-  els.overrideStatus.textContent =
-    "Static snapshot mode active. Start FastAPI backend for live server-side re-solving.";
+
+  // Client-side Black-Scholes-Merton structural fallback for pure static hosting
+  const updated = computeClientSideFallback(state.currentData, payload);
+  state.currentData = updated;
+  renderAll(updated);
+  els.overrideStatus.textContent = "Recomputed in-browser (static mode).";
+}
+
+function normCdf(x) {
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+  const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const sign = x < 0 ? -1 : 1;
+  const z = Math.abs(x) / Math.SQRT2;
+  const t = 1.0 / (1.0 + p * z);
+  const y = 1.0 - (((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t) * Math.exp(-z * z);
+  return 0.5 * (1.0 + sign * y);
+}
+
+function mapDdToRating(dd) {
+  if (dd >= 7.5) return "AAA / AA+";
+  if (dd >= 6.0) return "AA / AA-";
+  if (dd >= 4.75) return "A+ / A";
+  if (dd >= 3.75) return "A- / BBB+";
+  if (dd >= 2.85) return "BBB / BBB-";
+  if (dd >= 2.0) return "BB+ / BB";
+  if (dd >= 1.35) return "BB- / B+";
+  if (dd >= 0.75) return "B / B-";
+  return "CCC / Distressed";
+}
+
+function computeClientSideFallback(baseData, payload) {
+  const clone = structuredClone(baseData);
+  const bs = clone.audit.balance_sheet_raw;
+  let barrier = bs.short_term_debt_b * 1e9 + payload.ltd_weight * bs.long_term_debt_b * 1e9;
+  if (payload.include_leases) barrier += 0.5 * bs.operating_leases_b * 1e9;
+  if (payload.use_net_debt) barrier = Math.max(barrier * 0.2, barrier - bs.cash_b * 1e9);
+  barrier = Math.max(barrier, 1e6);
+
+  const m = clone.model;
+  const T = payload.horizon_years;
+  const va = m.equity_value + barrier * Math.exp(-m.risk_free_rate * T);
+  const sa = m.asset_vol * (m.asset_value / va);
+  const dd = (Math.log(va / barrier) + (m.asset_drift - 0.5 * sa * sa) * T) / (sa * Math.sqrt(T));
+  const gauss = normCdf(-dd);
+  // Smooth fat-tail inflation factor scaled by tail_df
+  const fatMultiplier = 1 + (20 / Math.max(payload.tail_df, 3)) * 0.65;
+  const fatEdf = Math.min(0.99, Math.max(gauss * fatMultiplier, 1e-6));
+
+  m.default_barrier = barrier;
+  m.asset_value = va;
+  m.asset_vol = sa;
+  m.distance_to_default = dd;
+  m.gaussian_edf = gauss;
+  m.fat_tail_edf = fatEdf;
+  m.implied_rating = mapDdToRating(dd);
+  m.leverage_ratio = barrier / va;
+  return clone;
 }
 
 async function generateCreditBrief() {
@@ -282,13 +365,12 @@ async function generateCreditBrief() {
   try {
     const resp = await fetch(`/api/v1/merton/${state.currentTicker}/brief`, { method: "POST" });
     const data = await resp.json();
-    if (!resp.ok) {
-      throw new Error(data.detail || "Unable to generate brief.");
-    }
+    if (!resp.ok) throw new Error(data.detail || "Unable to generate brief.");
+
     const { brief, verification } = data;
     const bulletsHtml = (brief.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join("");
     const badge = verification.passed
-      ? "Numeric audit passed: all figures match solver output."
+      ? "Numeric audit passed: all figures verified against solver output."
       : `Numeric audit note: check ${verification.unverified_floats.join(", ")}.`;
 
     els.briefOutput.innerHTML = `
@@ -315,30 +397,40 @@ function renderAll(data) {
     2
   )} | Market cap $${company.market_cap_b.toFixed(1)}B | SEC ${audit.form_type} (${audit.filing_date})`;
 
-  // KPIs
+  // Featured KPI 1: Distance-to-Default + Gauge
   els.kpiDd.textContent = `${model.distance_to_default.toFixed(2)}\u03c3`;
   const sign = dd_90d_delta >= 0 ? "+" : "";
   els.kpiDdDelta.textContent = `${sign}${dd_90d_delta.toFixed(2)} (90d)`;
-  els.kpiRating.textContent = `Implied rating: ${model.implied_rating}`;
+  els.kpiRatingPill.textContent = model.implied_rating;
+  const gaugePct = Math.max(4, Math.min(96, ((model.distance_to_default - 0.5) / 15.5) * 100));
+  els.ddGaugeMarker.style.left = `${gaugePct.toFixed(1)}%`;
 
+  // KPI 2: EDF
   els.kpiEdfFat.textContent = `${(model.fat_tail_edf * 100).toFixed(4)}%`;
   els.kpiEdfGauss.textContent = `Gaussian PD: ${(model.gaussian_edf * 100).toFixed(4)}%`;
+  els.kpiRnPd.textContent = `Risk-neutral PD: ${(model.risk_neutral_pd * 100).toFixed(4)}%`;
 
-  els.kpiVa.textContent = `$${(model.asset_value / 1e9).toFixed(1)}B`;
+  // KPI 3: Asset Value & Buffer
+  const vaB = model.asset_value / 1e9;
+  const barB = model.default_barrier / 1e9;
+  els.kpiVa.textContent = `$${vaB.toFixed(1)}B`;
   els.kpiSa.textContent = `${(model.asset_vol * 100).toFixed(1)}% vol`;
-  els.kpiBarrier.textContent = `Default barrier D: $${(model.default_barrier / 1e9).toFixed(2)}B`;
+  els.kpiBarrier.textContent = `Default barrier D: $${barB.toFixed(2)}B`;
+  els.kpiBuffer.textContent = `Asset cushion: $${Math.max(0, vaB - barB).toFixed(1)}B (${(vaB / barB).toFixed(1)}x D)`;
 
+  // KPI 4: Spread & Leverage
   els.kpiSpread.textContent = `${model.implied_spread_bps.toFixed(1)} bps`;
   els.kpiLeverage.textContent = `${(model.leverage_ratio * 100).toFixed(1)}% D/V`;
   els.kpiGreeks.textContent = `\u0394 ${model.credit_delta_1pct_eq.toFixed(2)} bps | \u03bd ${model.credit_vega_1pct_vol.toFixed(2)} bps`;
+  els.kpiConvInline.textContent = `Converged in ${model.iterations} iter (err ${model.residual_error.toExponential(1)})`;
 
-  // Methodology specs
+  // Specs
   els.specRf.textContent = `${(model.risk_free_rate * 100).toFixed(2)}% (${audit.treasury_source})`;
   els.specDrift.textContent = `${(model.asset_drift * 100).toFixed(2)}%`;
   els.specConv.textContent = `${model.converged ? "Converged" : "Check"} (${model.iterations} iter, err ${model.residual_error.toExponential(1)})`;
 
   renderHistoryChart(history);
-  renderStressMatrix(stress_matrix);
+  renderStressMatrix(stress_matrix, model);
   renderAudit(audit, model);
 }
 
@@ -349,8 +441,8 @@ function renderHistoryChart(history) {
   }
 
   const W = 580;
-  const H = 270;
-  const pad = { top: 20, right: 50, bottom: 32, left: 54 };
+  const H = 268;
+  const pad = { top: 20, right: 50, bottom: 30, left: 56 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 
@@ -358,7 +450,7 @@ function renderHistoryChart(history) {
   const barrierVal = history[0].default_barrier_b;
   const ddVals = history.map((h) => h.distance_to_default);
 
-  const minVa = Math.min(barrierVal * 0.7, ...vaVals) * 0.92;
+  const minVa = Math.min(barrierVal * 0.72, ...vaVals) * 0.92;
   const maxVa = Math.max(...vaVals) * 1.06;
   const minDd = Math.min(...ddVals) * 0.9;
   const maxDd = Math.max(...ddVals) * 1.08;
@@ -367,30 +459,45 @@ function renderHistoryChart(history) {
   const yVa = (v) => pad.top + plotH - ((v - minVa) / Math.max(maxVa - minVa, 1e-6)) * plotH;
   const yDd = (v) => pad.top + plotH - ((v - minDd) / Math.max(maxDd - minDd, 1e-6)) * plotH;
 
-  const vaPath = history.map((h, i) => `${i === 0 ? "M" : "L"}${xScale(i).toFixed(1)},${yVa(h.asset_value_b).toFixed(1)}`).join(" ");
-  const ddPath = history.map((h, i) => `${i === 0 ? "M" : "L"}${xScale(i).toFixed(1)},${yDd(h.distance_to_default).toFixed(1)}`).join(" ");
-  const barrierY = yVa(barrierVal).toFixed(1);
-
+  const vaPath = history
+    .map((h, i) => `${i === 0 ? "M" : "L"}${xScale(i).toFixed(1)},${yVa(h.asset_value_b).toFixed(1)}`)
+    .join(" ");
+  const ddPath = history
+    .map((h, i) => `${i === 0 ? "M" : "L"}${xScale(i).toFixed(1)},${yDd(h.distance_to_default).toFixed(1)}`)
+    .join(" ");
+  const barrierYNum = yVa(barrierVal);
+  const barrierY = barrierYNum.toFixed(1);
+  const showMinVaTick = Math.abs(barrierYNum - (pad.top + plotH)) > 18;
   const areaPath = `${vaPath} L${xScale(history.length - 1).toFixed(1)},${barrierY} L${xScale(0).toFixed(1)},${barrierY} Z`;
 
+  const lastIdx = history.length - 1;
   const firstDate = history[0].date.slice(0, 7);
-  const midDate = history[Math.floor(history.length / 2)].date.slice(0, 7);
-  const lastDate = history[history.length - 1].date.slice(0, 7);
+  const midDate = history[Math.floor(lastIdx / 2)].date.slice(0, 7);
+  const lastDate = history[lastIdx].date.slice(0, 7);
 
   els.historyChart.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
-      <line x1="${pad.left}" y1="${pad.top}" x2="${W - pad.right}" y2="${pad.top}" stroke="#e5e5e3" stroke-width="1" />
-      <line x1="${pad.left}" y1="${pad.top + plotH / 2}" x2="${W - pad.right}" y2="${pad.top + plotH / 2}" stroke="#e5e5e3" stroke-width="1" />
-      <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#d4d4d1" stroke-width="1" />
+    <svg id="merton-svg" viewBox="0 0 ${W} ${H}">
+      <defs>
+        <linearGradient id="vaFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#111111" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#111111" stop-opacity="0.01" />
+        </linearGradient>
+      </defs>
+      <line x1="${pad.left}" y1="${pad.top}" x2="${W - pad.right}" y2="${pad.top}" stroke="#e6e6e2" stroke-width="1" />
+      <line x1="${pad.left}" y1="${pad.top + plotH / 2}" x2="${W - pad.right}" y2="${pad.top + plotH / 2}" stroke="#e6e6e2" stroke-width="1" />
+      <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#d0d0ca" stroke-width="1" />
 
-      <path d="${areaPath}" fill="#111111" fill-opacity="0.06" />
-      <line x1="${pad.left}" y1="${barrierY}" x2="${W - pad.right}" y2="${barrierY}" stroke="#8a1c1c" stroke-width="1.25" stroke-dasharray="4 4" />
+      <path d="${areaPath}" fill="url(#vaFill)" />
+      <line x1="${pad.left}" y1="${barrierY}" x2="${W - pad.right}" y2="${barrierY}" stroke="#991b1b" stroke-width="1.25" stroke-dasharray="4 4" />
       <path d="${vaPath}" fill="none" stroke="#111111" stroke-width="2" />
       <path d="${ddPath}" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 2" />
 
+      <line id="scrub-line" x1="${xScale(lastIdx).toFixed(1)}" y1="${pad.top}" x2="${xScale(lastIdx).toFixed(1)}" y2="${pad.top + plotH}" stroke="#111111" stroke-width="1" stroke-opacity="0.35" />
+      <circle id="scrub-dot" cx="${xScale(lastIdx).toFixed(1)}" cy="${yVa(history[lastIdx].asset_value_b).toFixed(1)}" r="4.5" fill="#111111" stroke="#ffffff" stroke-width="2" />
+
       <text x="${pad.left - 8}" y="${pad.top + 4}" text-anchor="end" font-size="11" fill="#525252">$${maxVa.toFixed(0)}B</text>
-      <text x="${pad.left - 8}" y="${barrierY}" text-anchor="end" font-size="11" fill="#8a1c1c">D $${barrierVal.toFixed(1)}B</text>
-      <text x="${pad.left - 8}" y="${pad.top + plotH}" text-anchor="end" font-size="11" fill="#525252">$${minVa.toFixed(0)}B</text>
+      <text x="${pad.left - 8}" y="${barrierY}" text-anchor="end" font-size="11" fill="#991b1b">D $${barrierVal.toFixed(1)}B</text>
+      ${showMinVaTick ? `<text x="${pad.left - 8}" y="${pad.top + plotH}" text-anchor="end" font-size="11" fill="#525252">$${minVa.toFixed(0)}B</text>` : ""}
 
       <text x="${W - pad.right + 8}" y="${pad.top + 4}" text-anchor="start" font-size="11" fill="#525252">${maxDd.toFixed(1)}\u03c3</text>
       <text x="${W - pad.right + 8}" y="${pad.top + plotH}" text-anchor="start" font-size="11" fill="#525252">${minDd.toFixed(1)}\u03c3</text>
@@ -399,16 +506,41 @@ function renderHistoryChart(history) {
       <text x="${pad.left + plotW / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#525252">${midDate}</text>
       <text x="${W - pad.right}" y="${H - 8}" text-anchor="end" font-size="11" fill="#525252">${lastDate}</text>
     </svg>
-    <p class="muted-copy" style="margin-top:0.5rem;">
-      Solid line: Implied asset value ($B, left axis). Dashed red line: Default barrier D. Dotted line: Rolling Distance-to-Default (\u03c3, right axis).
-    </p>
   `;
+
+  const svg = document.getElementById("merton-svg");
+  const scrubLine = document.getElementById("scrub-line");
+  const scrubDot = document.getElementById("scrub-dot");
+
+  function setPoint(idx) {
+    const pt = history[idx];
+    const x = xScale(idx).toFixed(1);
+    const y = yVa(pt.asset_value_b).toFixed(1);
+    scrubLine.setAttribute("x1", x);
+    scrubLine.setAttribute("x2", x);
+    scrubDot.setAttribute("cx", x);
+    scrubDot.setAttribute("cy", y);
+    const cushion = Math.max(0, pt.asset_value_b - pt.default_barrier_b).toFixed(1);
+    els.chartReadout.textContent = `${pt.date} | Asset Value $${pt.asset_value_b.toFixed(
+      1
+    )}B | Cushion $${cushion}B | DD ${pt.distance_to_default.toFixed(2)}\u03c3 | 1Y EDF ${pt.fat_tail_edf_pct.toFixed(4)}%`;
+  }
+
+  setPoint(lastIdx);
+
+  svg.addEventListener("pointermove", (e) => {
+    const rect = svg.getBoundingClientRect();
+    const relX = ((e.clientX - rect.left) / rect.width) * W;
+    const clamped = Math.max(pad.left, Math.min(W - pad.right, relX));
+    const ratio = (clamped - pad.left) / plotW;
+    const idx = Math.round(ratio * (history.length - 1));
+    setPoint(idx);
+  });
 }
 
-function renderStressMatrix(cells) {
+function renderStressMatrix(cells, baseModel) {
   const eqShocks = [...new Set(cells.map((c) => c.equity_shock_pct))];
   const volShocks = [...new Set(cells.map((c) => c.vol_shock_pct))];
-
   const lookup = new Map(cells.map((c) => [`${c.equity_shock_pct}|${c.vol_shock_pct}`, c]));
 
   let html = `<table class="stress-table"><thead><tr><th>Eq \\ Vol</th>`;
@@ -421,20 +553,44 @@ function renderStressMatrix(cells) {
     html += `<tr><th scope="row">${eq > 0 ? "+" : ""}${eq}%</th>`;
     for (const v of volShocks) {
       const cell = lookup.get(`${eq}|${v}`);
+      const isBase = eq === 0 && v === 0;
       const cls =
         cell.distance_to_default >= 4.0
           ? "stress-low"
           : cell.distance_to_default >= 2.2
           ? "stress-med"
           : "stress-high";
-      html += `<td><div class="stress-cell ${cls}"><strong>${cell.distance_to_default.toFixed(
+      html += `<td><button type="button" class="stress-cell ${cls} ${
+        isBase ? "is-base" : ""
+      }" data-eq="${eq}" data-vol="${v}" data-dd="${cell.distance_to_default}" data-edf="${
+        cell.fat_tail_edf_pct
+      }" data-rating="${escapeHtml(cell.implied_rating)}"><strong>${cell.distance_to_default.toFixed(
         1
-      )}\u03c3</strong><span>${cell.fat_tail_edf_pct.toFixed(2)}%</span></div></td>`;
+      )}\u03c3</strong><span>${cell.fat_tail_edf_pct.toFixed(2)}%</span></button></td>`;
     }
     html += `</tr>`;
   }
   html += `</tbody></table>`;
   els.stressContainer.innerHTML = html;
+
+  const baseDd = baseModel.distance_to_default.toFixed(2);
+  els.stressReadout.textContent = `Baseline (0% Eq / 0% Vol): DD ${baseDd}\u03c3 | Rating ${baseModel.implied_rating}. Hover any cell to inspect migration.`;
+
+  els.stressContainer.querySelectorAll(".stress-cell").forEach((btn) => {
+    const showDetail = () => {
+      const eq = Number(btn.dataset.eq);
+      const vol = Number(btn.dataset.vol);
+      const dd = Number(btn.dataset.dd).toFixed(2);
+      const edf = Number(btn.dataset.edf).toFixed(4);
+      const rating = btn.dataset.rating;
+      const eqLabel = `${eq > 0 ? "+" : ""}${eq}% Eq`;
+      const volLabel = `${vol > 0 ? "+" : ""}${vol}% Vol`;
+      els.stressReadout.textContent = `Scenario (${eqLabel}, ${volLabel}): DD ${dd}\u03c3 | 1Y EDF ${edf}% | Implied Rating ${rating}`;
+    };
+    btn.addEventListener("mouseenter", showDetail);
+    btn.addEventListener("focus", showDetail);
+    btn.addEventListener("click", showDetail);
+  });
 }
 
 function renderAudit(audit, model) {
