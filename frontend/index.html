@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merton &amp; KMV Structural Default Framework</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <a href="https://github.com/macro-dx/merton-kmv-framework" class="brand-wordmark" target="_blank" rel="noopener noreferrer">
+          Merton &amp; KMV Framework
+        </a>
+        <span class="header-divider" aria-hidden="true">/</span>
+        <span class="header-subtitle">Structural credit default engine</span>
+      </div>
+      <nav class="header-nav" aria-label="Primary links">
+        <a href="https://github.com/macro-dx/merton-kmv-framework" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="/docs" target="_blank" rel="noopener noreferrer">API Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-workspace">
+    <!-- Top Control Strip -->
+    <section class="workspace-header" aria-label="Company and model selection">
+      <div class="title-block">
+        <h1 id="company-heading">Loading universe...</h1>
+        <p id="company-meta" class="muted-copy">
+          Curated conflict-free universe: top 5 holdings by weight across XLP, XLI, and XLB.
+        </p>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-field">
+          <label for="sector-select">Sector ETF</label>
+          <select id="sector-select" aria-label="Filter by sector ETF">
+            <option value="ALL">All sectors (15)</option>
+            <option value="XLP">XLP Consumer Staples (5)</option>
+            <option value="XLI">XLI Industrials (5)</option>
+            <option value="XLB">XLB Materials (5)</option>
+          </select>
+        </div>
+
+        <div class="control-field">
+          <label for="ticker-select">Issuer</label>
+          <select id="ticker-select" aria-label="Select curated issuer"></select>
+        </div>
+
+        <div class="control-field">
+          <span class="field-label" id="mode-label">Solver mode</span>
+          <div class="segmented-control" role="radiogroup" aria-labelledby="mode-label">
+            <label class="segment-option">
+              <input type="radio" name="model-mode" value="kmv_iterative" checked />
+              <span>KMV Iterative</span>
+            </label>
+            <label class="segment-option">
+              <input type="radio" name="model-mode" value="classic_merton" />
+              <span>Classic Merton</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 1: Executive KPI Strip -->
+    <section class="kpi-grid" aria-label="Key structural credit metrics">
+      <article class="kpi-surface">
+        <span class="kpi-label">Distance to default</span>
+        <div class="kpi-value-row">
+          <span id="kpi-dd" class="kpi-value">--</span>
+          <span id="kpi-dd-delta" class="kpi-sub">--</span>
+        </div>
+        <p id="kpi-rating" class="kpi-footnote">Implied rating: --</p>
+      </article>
+
+      <article class="kpi-surface">
+        <span class="kpi-label">1Y expected default frequency</span>
+        <div class="kpi-value-row">
+          <span id="kpi-edf-fat" class="kpi-value">--</span>
+        </div>
+        <p id="kpi-edf-gauss" class="kpi-footnote">Gaussian PD: --</p>
+      </article>
+
+      <article class="kpi-surface">
+        <span class="kpi-label">Implied asset value &amp; vol</span>
+        <div class="kpi-value-row">
+          <span id="kpi-va" class="kpi-value">--</span>
+          <span id="kpi-sa" class="kpi-sub">--</span>
+        </div>
+        <p id="kpi-barrier" class="kpi-footnote">Default barrier D: --</p>
+      </article>
+
+      <article class="kpi-surface">
+        <span class="kpi-label">Implied spread &amp; leverage</span>
+        <div class="kpi-value-row">
+          <span id="kpi-spread" class="kpi-value">--</span>
+          <span id="kpi-leverage" class="kpi-sub">--</span>
+        </div>
+        <p id="kpi-greeks" class="kpi-footnote">Credit delta / vega: --</p>
+      </article>
+    </section>
+
+    <!-- Accessible Tabbed Workbench -->
+    <section class="workbench-section" aria-label="Model analytics workbench">
+      <div class="tablist" role="tablist" aria-label="Analytics views">
+        <button type="button" role="tab" id="tab-overview" aria-selected="true" tabindex="0">
+          Analytics &amp; stress matrix
+        </button>
+        <button type="button" role="tab" id="tab-overrides" aria-selected="false" tabindex="-1">
+          Assumptions &amp; overrides
+        </button>
+        <button type="button" role="tab" id="tab-audit" aria-selected="false" tabindex="-1">
+          Balance sheet &amp; audit log
+        </button>
+        <button type="button" role="tab" id="tab-universe" aria-selected="false" tabindex="-1">
+          Universe comparison (15)
+        </button>
+      </div>
+
+      <!-- Panel 1: Charts & 2D Stress Matrix -->
+      <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0">
+        <div class="panel-body">
+          <div class="charts-grid">
+            <div class="chart-panel">
+              <div class="panel-header">
+                <h2>Implied asset value vs. default barrier</h2>
+                <p class="muted-copy">Trailing 1-year KMV asset path ($B) and rolling Distance-to-Default buffer.</p>
+              </div>
+              <div id="history-chart" class="chart-canvas" role="img" aria-label="Rolling implied asset value and distance to default chart"></div>
+            </div>
+
+            <div class="chart-panel">
+              <div class="panel-header">
+                <h2>2D macro stress matrix</h2>
+                <p class="muted-copy">Distance-to-Default and Student-t EDF across equity drawdown and volatility shocks.</p>
+              </div>
+              <div id="stress-matrix-container" class="stress-matrix-wrap"></div>
+            </div>
+          </div>
+
+          <div class="brief-strip">
+            <div class="brief-header">
+              <div>
+                <h2>Verified credit brief</h2>
+                <p class="muted-copy">Structured commentary checked programmatically against solver outputs.</p>
+              </div>
+              <button type="button" id="btn-generate-brief" class="primary-btn">
+                Generate credit brief
+              </button>
+            </div>
+            <div id="brief-output" class="brief-content" hidden></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Interactive Assumptions & Live Overrides -->
+      <div role="tabpanel" id="panel-overrides" aria-labelledby="tab-overrides" hidden="until-found">
+        <div class="panel-body">
+          <div class="overrides-layout">
+            <div class="sliders-column">
+              <h2>Structural parameter overrides</h2>
+              <p class="muted-copy">
+                Adjust barrier weights, horizon, volatility window, and tail thickness. Changes recompute via the live FastAPI solver when connected, or locally in-browser when offline.
+              </p>
+
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <label for="slider-ltd">Long-term debt barrier weight (&alpha;)</label>
+                  <span id="val-ltd" class="slider-val">50%</span>
+                </div>
+                <input type="range" id="slider-ltd" min="25" max="100" step="5" value="50" aria-valuetext="50 percent" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <label for="slider-horizon">Default horizon (T, years)</label>
+                  <span id="val-horizon" class="slider-val">1.0 yr</span>
+                </div>
+                <input type="range" id="slider-horizon" min="0.5" max="5.0" step="0.5" value="1.0" aria-valuetext="1.0 years" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <label for="slider-tail">Student-t tail degrees of freedom (&nu;)</label>
+                  <span id="val-tail" class="slider-val">5.0</span>
+                </div>
+                <input type="range" id="slider-tail" min="3" max="20" step="1" value="5" aria-valuetext="5 degrees of freedom" />
+              </div>
+
+              <div class="toggles-row">
+                <label class="checkbox-field">
+                  <input type="checkbox" id="chk-leases" />
+                  <span>Include 50% of operating lease liabilities</span>
+                </label>
+                <label class="checkbox-field">
+                  <input type="checkbox" id="chk-net-debt" />
+                  <span>Net cash against default barrier (80% cap)</span>
+                </label>
+              </div>
+
+              <div class="overrides-actions">
+                <button type="button" id="btn-apply-overrides" class="primary-btn">
+                  Recompute model
+                </button>
+                <button type="button" id="btn-reset-overrides" class="ghost-btn">
+                  Reset to KMV defaults
+                </button>
+                <span id="override-status" class="muted-copy" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <aside class="methodology-note">
+              <h2>Model specification</h2>
+              <p class="muted-copy">
+                Equity is priced as a European call option on firm assets with strike equal to the default barrier D = STD + &alpha; &middot; LTD. The KMV iterative mode solves for the unobserved 252-day asset series and updates asset volatility via RiskMetrics EWMA (&lambda; = 0.94) until fixed-point convergence (&lt; 10<sup>-6</sup>).
+              </p>
+              <dl class="spec-list">
+                <div>
+                  <dt>Risk-free benchmark</dt>
+                  <dd id="spec-rf">--</dd>
+                </div>
+                <div>
+                  <dt>Estimated asset drift (&mu;<sub>A</sub>)</dt>
+                  <dd id="spec-drift">--</dd>
+                </div>
+                <div>
+                  <dt>Solver convergence</dt>
+                  <dd id="spec-conv">--</dd>
+                </div>
+              </dl>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Balance Sheet & Audit Trail -->
+      <div role="tabpanel" id="panel-audit" aria-labelledby="tab-audit" hidden="until-found">
+        <div class="panel-body">
+          <h2>Data lineage &amp; SEC EDGAR extraction</h2>
+          <p class="muted-copy">
+            Every model run records exact filing dates, XBRL accounting tags, Treasury series, and numerical solver residuals for independent review.
+          </p>
+
+          <div class="audit-grid">
+            <div class="audit-block">
+              <h3>Capital structure inputs ($B)</h3>
+              <dl id="audit-bs-list" class="spec-list"></dl>
+            </div>
+            <div class="audit-block">
+              <h3>Provenance &amp; solver diagnostics</h3>
+              <dl id="audit-meta-list" class="spec-list"></dl>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 4: Responsive Curated Universe Comparison Table -->
+      <div role="tabpanel" id="panel-universe" aria-labelledby="tab-universe" hidden="until-found">
+        <div class="panel-body">
+          <h2>Curated 15-issuer universe comparison</h2>
+          <p class="muted-copy">
+            Click any row to load its full structural tear sheet. Restricted to top 5 holdings by weight in XLP, XLI, and XLB.
+          </p>
+
+          <div tabindex="0" role="region" aria-labelledby="universe-table-caption" class="table-wrapper">
+            <table id="universe-table">
+              <caption id="universe-table-caption" class="sr-only">
+                Structural credit comparison across 15 curated XLP, XLI, and XLB issuers
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Issuer</th>
+                  <th scope="col">ETF</th>
+                  <th scope="col">Market cap</th>
+                  <th scope="col">Asset value</th>
+                  <th scope="col">Barrier D</th>
+                  <th scope="col">Asset vol</th>
+                  <th scope="col">Distance to default</th>
+                  <th scope="col">1Y fat-tail EDF</th>
+                  <th scope="col">Implied rating</th>
+                </tr>
+              </thead>
+              <tbody id="universe-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Fernando Nu&ntilde;o, CFA</span>
+      <span id="footer-timestamp" class="muted-copy">Snapshot timestamp: --</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

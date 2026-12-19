@@ -9,9 +9,10 @@ from typing import Any, Dict
 import httpx
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.schemas import StressOverrideRequest
-from app.config import CURATED_UNIVERSE, get_settings
+from app.config import CURATED_UNIVERSE, PROJECT_ROOT, get_settings
 from app.data.service import TickerNotAllowedError, run_structural_analysis
 from app.quant.merton_kmv import SolverParams
 
@@ -186,3 +187,13 @@ def generate_verified_credit_brief(ticker: str) -> Dict[str, Any]:
         },
         "ground_truth": ground_truth,
     }
+
+
+# Serve pre-computed nightly snapshots and editorial monochrome frontend
+_snapshots_dir = PROJECT_ROOT / "data" / "snapshots"
+_frontend_dir = PROJECT_ROOT / "frontend"
+if _snapshots_dir.exists():
+    app.mount("/snapshots", StaticFiles(directory=str(_snapshots_dir)), name="snapshots")
+if _frontend_dir.exists():
+    app.mount("/", StaticFiles(directory=str(_frontend_dir), html=True), name="frontend")
+
