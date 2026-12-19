@@ -119,6 +119,6 @@ def test_conflict_free_universe_allowlist():
     assert validate_ticker("LIN") == "LIN"
 
     # Energy, Utilities, and Financials must be rejected
-    for forbidden in ("XOM", "CVX", "VST", "NRG", "EIX", "JPM", "GS", "PUMP"):
+    for forbidden in ("XOM", "CVX", "VST", "NRG", "EIX", "GEV", "JPM", "GS", "PUMP"):
         with pytest.raises(TickerNotAllowedError):
             validate_ticker(forbidden)

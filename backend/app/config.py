@@ -33,7 +33,7 @@ CURATED_UNIVERSE: Dict[str, UniverseMember] = {
     "GE": UniverseMember("GE", "GE Aerospace", "XLI", "Industrials", "0000040545"),
     "RTX": UniverseMember("RTX", "RTX Corporation", "XLI", "Industrials", "0000101829"),
     "CAT": UniverseMember("CAT", "Caterpillar Inc.", "XLI", "Industrials", "0000018230"),
-    "GEV": UniverseMember("GEV", "GE Vernova Inc.", "XLI", "Industrials", "0001996810"),
+    "DE": UniverseMember("DE", "Deere & Company", "XLI", "Industrials", "0000315189"),
     "UNP": UniverseMember("UNP", "Union Pacific Corp.", "XLI", "Industrials", "0000100885"),
     # XLB — Materials
     "LIN": UniverseMember("LIN", "Linde plc", "XLB", "Materials", "0001707925"),
