@@ -134,7 +134,7 @@ def log_model_run(ticker: str, params: Dict[str, Any], output: Dict[str, Any]) -
 def check_brief_quota(
     user_hash: str,
     max_per_user: int = 2,
-    daily_global_cap: int = 50,
+    daily_global_cap: int = 20,
 ) -> Dict[str, Any]:
     """Check per-user lifetime quota and global 24h safety cap without consuming a credit."""
     SessionLocal = _get_session_factory()
