@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles.css" />
@@ -16,11 +16,15 @@
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand-group">
-        <a href="https://github.com/macro-dx/merton-kmv-framework" class="brand-wordmark" target="_blank" rel="noopener noreferrer">
-          Merton &amp; KMV Framework
+        <a href="https://fernandonuno.com" class="brand-wordmark">
+          Fernando Nuno, CFA
         </a>
-        <span class="header-divider" aria-hidden="true">/</span>
-        <span class="header-subtitle">Structural credit default engine</span>
+        <span class="header-divider" aria-hidden="true">|</span>
+        <nav class="suite-switcher" aria-label="Credit risk suite models">
+          <a href="../merton-kmv/index.html" class="suite-link is-active" aria-current="page">Merton &amp; KMV</a>
+          <a href="../poisson-hazard/index.html" class="suite-link">Poisson Hazard</a>
+          <a href="../cds-options/index.html" class="suite-link">CDS &amp; Options</a>
+        </nav>
       </div>
       <nav class="header-nav" aria-label="Primary links">
         <a href="https://github.com/macro-dx/merton-kmv-framework" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -40,7 +44,10 @@
           </p>
         </div>
         <button type="button" id="btn-toggle-brief" class="brief-toggle-btn" aria-expanded="true" aria-controls="exec-brief-grid">
-          Hide brief
+          <span>Model brief</span>
+          <svg class="brief-chevron is-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
         </button>
       </div>
 
@@ -79,8 +86,7 @@
         </div>
 
         <div class="mode-wrap">
-          <span class="field-label" id="mode-label">Solver mode</span>
-          <div class="segmented-control" role="radiogroup" aria-labelledby="mode-label">
+          <div class="segmented-control" role="radiogroup" aria-label="Structural model specification">
             <label class="segment-option">
               <input type="radio" name="model-mode" value="kmv_iterative" checked />
               <span>KMV Iterative</span>
@@ -93,25 +99,32 @@
         </div>
       </div>
 
-      <!-- 1-Click Sector & Issuer Strip -->
+      <!-- 1-Click Sector & Symmetrical 5x3 Issuer Grid -->
       <div class="selector-strip">
-        <div class="sector-filter" role="radiogroup" aria-label="Sector ETF filter">
-          <label class="sector-pill">
-            <input type="radio" name="sector-filter" value="ALL" checked />
-            <span>All (15)</span>
-          </label>
-          <label class="sector-pill">
-            <input type="radio" name="sector-filter" value="XLP" />
-            <span>XLP Staples</span>
-          </label>
-          <label class="sector-pill">
-            <input type="radio" name="sector-filter" value="XLI" />
-            <span>XLI Industrials</span>
-          </label>
-          <label class="sector-pill">
-            <input type="radio" name="sector-filter" value="XLB" />
-            <span>XLB Materials</span>
-          </label>
+        <div class="selector-top-bar">
+          <div class="sector-filter" role="radiogroup" aria-label="Sector ETF filter">
+            <label class="sector-pill">
+              <input type="radio" name="sector-filter" value="ALL" checked />
+              <span>All (15)</span>
+            </label>
+            <label class="sector-pill">
+              <input type="radio" name="sector-filter" value="XLP" />
+              <span>XLP Staples</span>
+            </label>
+            <label class="sector-pill">
+              <input type="radio" name="sector-filter" value="XLI" />
+              <span>XLI Industrials</span>
+            </label>
+            <label class="sector-pill">
+              <input type="radio" name="sector-filter" value="XLB" />
+              <span>XLB Materials</span>
+            </label>
+          </div>
+          <div class="dot-legend" aria-hidden="true">
+            <span><i class="risk-dot dot-warn"></i>&lt;8&sigma;</span>
+            <span><i class="risk-dot dot-mid"></i>8–15&sigma;</span>
+            <span><i class="risk-dot dot-safe"></i>15&sigma;+</span>
+          </div>
         </div>
 
         <div id="ticker-rail" class="ticker-rail" role="radiogroup" aria-label="Select curated issuer"></div>
@@ -139,6 +152,7 @@
             <span>Fortress (15&sigma;+)</span>
           </div>
         </div>
+        <p id="kpi-rel-context" class="kpi-rel-line">vs. sector median: --</p>
       </article>
 
       <article class="kpi-surface">

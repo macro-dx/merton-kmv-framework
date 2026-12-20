@@ -28,6 +28,7 @@ const els = {
   kpiDd: document.getElementById("kpi-dd"),
   kpiDdDelta: document.getElementById("kpi-dd-delta"),
   kpiRatingPill: document.getElementById("kpi-rating-pill"),
+  kpiRelContext: document.getElementById("kpi-rel-context"),
   ddGaugeMarker: document.getElementById("dd-gauge-marker"),
   kpiEdfFat: document.getElementById("kpi-edf-fat"),
   kpiEdfGauss: document.getElementById("kpi-edf-gauss"),
@@ -168,17 +169,22 @@ function setupSliders() {
 // --- Events ---
 
 function setupEvents() {
-  els.btnToggleBrief.addEventListener("click", () => {
-    const isHidden = els.execBriefGrid.hasAttribute("hidden");
-    if (isHidden) {
+  const chev = els.btnToggleBrief.querySelector(".brief-chevron");
+  function setBriefOpen(open) {
+    if (open) {
       els.execBriefGrid.removeAttribute("hidden");
-      els.btnToggleBrief.textContent = "Hide brief";
-      els.btnToggleBrief.setAttribute("aria-expanded", "true");
     } else {
       els.execBriefGrid.setAttribute("hidden", "");
-      els.btnToggleBrief.textContent = "Show executive brief";
-      els.btnToggleBrief.setAttribute("aria-expanded", "false");
     }
+    if (chev) chev.classList.toggle("is-open", open);
+    els.btnToggleBrief.setAttribute("aria-expanded", String(open));
+    try { sessionStorage.setItem("credit_suite_brief_open", open ? "1" : "0"); } catch {}
+  }
+  try {
+    if (sessionStorage.getItem("credit_suite_brief_open") === "0") setBriefOpen(false);
+  } catch {}
+  els.btnToggleBrief.addEventListener("click", () => {
+    setBriefOpen(els.execBriefGrid.hasAttribute("hidden"));
   });
 
   els.sectorRadios.forEach((radio) => {
@@ -233,9 +239,15 @@ function renderTickerRail(etfFilter) {
     const label = document.createElement("label");
     label.className = "ticker-choice";
     const checked = item.ticker === state.currentTicker ? "checked" : "";
+    const dotCls =
+      item.distance_to_default >= 15
+        ? "dot-safe"
+        : item.distance_to_default >= 8
+        ? "dot-mid"
+        : "dot-warn";
     label.innerHTML = `
       <input type="radio" name="issuer-choice" value="${escapeHtml(item.ticker)}" ${checked} />
-      <span>${escapeHtml(item.ticker)} <small>${item.distance_to_default.toFixed(1)}&sigma;</small></span>
+      <span>${escapeHtml(item.ticker)} <small>${item.distance_to_default.toFixed(1)}&sigma;<i class="risk-dot ${dotCls}"></i></small></span>
     `;
     const input = label.querySelector("input");
     input.addEventListener("change", () => {
@@ -412,18 +424,31 @@ async function generateCreditBrief() {
 function renderAll(data) {
   const { company, model, audit, dd_90d_delta, stress_matrix, history } = data;
 
-  els.heading.textContent = `${company.name} (${company.ticker})`;
-  els.meta.textContent = `${company.etf} ${company.sector} | Last price $${company.latest_price.toFixed(
+  els.heading.innerHTML = `${escapeHtml(company.name)} <span class="font-quant" style="font-size:0.84em;color:var(--ink-muted);font-weight:600;">(${escapeHtml(company.ticker)})</span>`;
+  els.meta.innerHTML = `${escapeHtml(company.etf)} ${escapeHtml(company.sector)} &middot; <span class="font-quant" style="color:var(--ink);">$${company.latest_price.toFixed(
     2
-  )} | Market cap $${company.market_cap_b.toFixed(1)}B | Latest filing: ${audit.form_type} (${audit.filing_date})`;
+  )}</span> &middot; <span class="font-quant" style="color:var(--ink);">$${company.market_cap_b.toFixed(1)}B</span> cap &middot; ${escapeHtml(audit.form_type)} (${escapeHtml(audit.filing_date)})`;
 
-  // Featured KPI 1: Distance-to-Default + Gauge
+  // Featured KPI 1: Distance-to-Default + Gauge + Sector Median Relative Context
   els.kpiDd.textContent = `${model.distance_to_default.toFixed(2)}\u03c3`;
   const sign = dd_90d_delta >= 0 ? "+" : "";
   els.kpiDdDelta.textContent = `${sign}${dd_90d_delta.toFixed(2)} (90d)`;
   els.kpiRatingPill.textContent = model.implied_rating;
   const gaugePct = Math.max(4, Math.min(96, ((model.distance_to_default - 0.5) / 15.5) * 100));
   els.ddGaugeMarker.style.left = `${gaugePct.toFixed(1)}%`;
+
+  if (state.summary && els.kpiRelContext) {
+    const peers = state.summary.tickers
+      .filter((t) => t.etf === company.etf)
+      .map((t) => t.distance_to_default)
+      .sort((a, b) => a - b);
+    if (peers.length) {
+      const med = peers[Math.floor(peers.length / 2)];
+      const diff = model.distance_to_default - med;
+      const dSign = diff >= 0 ? "+" : "\u2212";
+      els.kpiRelContext.innerHTML = `vs. ${escapeHtml(company.etf)} median <span class="font-quant" style="color:var(--ink);font-weight:600;">${med.toFixed(1)}\u03c3</span> (${dSign}${Math.abs(diff).toFixed(1)}\u03c3)`;
+    }
+  }
 
   // KPI 2: EDF
   els.kpiEdfFat.textContent = `${(model.fat_tail_edf * 100).toFixed(4)}%`;
