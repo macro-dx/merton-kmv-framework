@@ -1,619 +1,619 @@
 {
-  "run_id": "8bce0ccd-1a8d-4cc9-bee0-bc6bb548877d",
-  "generated_at": "2026-12-22T03:27:31.757252+00:00",
+  "run_id": "087e76a8-f1c7-4ca7-9647-d9af7707c07f",
+  "generated_at": "2026-12-23T02:43:30.216507+00:00",
   "company": {
     "ticker": "DE",
     "name": "Deere & Company",
     "etf": "XLI",
     "sector": "Industrials",
     "cik": "0000315189",
-    "latest_price": 627.04,
-    "market_cap_b": 169.07
+    "latest_price": 630.77,
+    "market_cap_b": 170.07
   },
   "model": {
     "model_mode": "kmv_iterative",
     "horizon_years": 1.0,
-    "equity_value": 169065918340.47998,
-    "equity_vol": 0.3169735616570302,
+    "equity_value": 170071621127.24,
+    "equity_vol": 0.30818139434323855,
     "default_barrier": 31325500000.0,
-    "risk_free_rate": 0.047400000000000005,
-    "asset_value": 198941230598.44708,
-    "asset_vol": 0.270178272868327,
-    "asset_drift": 0.1674,
-    "d1": 7.152592709193027,
-    "d2": 6.882414436324701,
-    "distance_to_default": 7.326565621118463,
-    "risk_neutral_pd": 2.9423256066901317e-12,
-    "gaussian_edf": 1.1806280013256622e-13,
-    "fat_tail_edf": 0.00011155679843348952,
-    "implied_rating": "AA / AA-",
-    "implied_debt_value": 29875312257.967102,
-    "implied_yield": 0.047400000000107,
-    "implied_spread_bps": 1.0699774399824946e-09,
-    "leverage_ratio": 0.1574610748398805,
-    "credit_delta_1pct_eq": 0.02324000054907901,
-    "credit_vega_1pct_vol": 0.21972512379494355,
+    "risk_free_rate": 0.047599999999999996,
+    "asset_value": 199940958920.2245,
+    "asset_vol": 0.2626881343270972,
+    "asset_drift": 0.1676,
+    "d1": 7.368784235867312,
+    "d2": 7.106096101540215,
+    "distance_to_default": 7.562911558041105,
+    "risk_neutral_pd": 5.96856548968332e-13,
+    "gaussian_edf": 1.970728051030375e-14,
+    "fat_tail_edf": 9.585037424164547e-05,
+    "implied_rating": "AAA / AA+",
+    "implied_debt_value": 29869337792.984497,
+    "implied_yield": 0.04760000000002089,
+    "implied_spread_bps": 2.0893009544664665e-10,
+    "leverage_ratio": 0.15667375093713903,
+    "credit_delta_1pct_eq": 0.019969532182553044,
+    "credit_vega_1pct_vol": 0.19473299901914562,
     "converged": true,
     "iterations": 2,
-    "residual_error": 3.0808688933348094e-14
+    "residual_error": 6.938893903907228e-15
   },
-  "dd_90d_delta": -0.12,
+  "dd_90d_delta": 0.05,
   "stress_matrix": [
     {
       "equity_shock_pct": -50.0,
       "vol_shock_pct": -25.0,
-      "distance_to_default": 7.12,
-      "fat_tail_edf_pct": 0.0128,
+      "distance_to_default": 7.35,
+      "fat_tail_edf_pct": 0.011,
       "implied_rating": "AA / AA-"
     },
     {
       "equity_shock_pct": -50.0,
       "vol_shock_pct": 0.0,
-      "distance_to_default": 5.28,
-      "fat_tail_edf_pct": 0.0518,
+      "distance_to_default": 5.45,
+      "fat_tail_edf_pct": 0.0446,
       "implied_rating": "A+ / A"
     },
     {
       "equity_shock_pct": -50.0,
       "vol_shock_pct": 25.0,
-      "distance_to_default": 4.16,
-      "fat_tail_edf_pct": 0.1503,
+      "distance_to_default": 4.3,
+      "fat_tail_edf_pct": 0.1298,
       "implied_rating": "A- / BBB+"
     },
     {
       "equity_shock_pct": -50.0,
       "vol_shock_pct": 50.0,
-      "distance_to_default": 3.41,
-      "fat_tail_edf_pct": 0.3518,
+      "distance_to_default": 3.53,
+      "fat_tail_edf_pct": 0.3048,
       "implied_rating": "BBB / BBB-"
     },
     {
       "equity_shock_pct": -50.0,
       "vol_shock_pct": 100.0,
-      "distance_to_default": 2.44,
-      "fat_tail_edf_pct": 1.2767,
+      "distance_to_default": 2.53,
+      "fat_tail_edf_pct": 1.1157,
       "implied_rating": "BB+ / BB"
     },
     {
       "equity_shock_pct": -35.0,
       "vol_shock_pct": -25.0,
-      "distance_to_default": 8.11,
-      "fat_tail_edf_pct": 0.0069,
+      "distance_to_default": 8.37,
+      "fat_tail_edf_pct": 0.0059,
       "implied_rating": "AAA / AA+"
     },
     {
       "equity_shock_pct": -35.0,
       "vol_shock_pct": 0.0,
-      "distance_to_default": 6.02,
-      "fat_tail_edf_pct": 0.0282,
+      "distance_to_default": 6.22,
+      "fat_tail_edf_pct": 0.0243,
       "implied_rating": "AA / AA-"
     },
     {
       "equity_shock_pct": -35.0,
       "vol_shock_pct": 25.0,
-      "distance_to_default": 4.76,
-      "fat_tail_edf_pct": 0.0833,
+      "distance_to_default": 4.91,
+      "fat_tail_edf_pct": 0.0718,
       "implied_rating": "A+ / A"
     },
     {
       "equity_shock_pct": -35.0,
       "vol_shock_pct": 50.0,
-      "distance_to_default": 3.9,
-      "fat_tail_edf_pct": 0.1991,
+      "distance_to_default": 4.04,
+      "fat_tail_edf_pct": 0.1719,
       "implied_rating": "A- / BBB+"
     },
     {
       "equity_shock_pct": -35.0,
       "vol_shock_pct": 100.0,
-      "distance_to_default": 2.81,
-      "fat_tail_edf_pct": 0.7579,
-      "implied_rating": "BB+ / BB"
+      "distance_to_default": 2.91,
+      "fat_tail_edf_pct": 0.6587,
+      "implied_rating": "BBB / BBB-"
     },
     {
       "equity_shock_pct": -20.0,
       "vol_shock_pct": -25.0,
-      "distance_to_default": 8.93,
-      "fat_tail_edf_pct": 0.0043,
+      "distance_to_default": 9.21,
+      "fat_tail_edf_pct": 0.0037,
       "implied_rating": "AAA / AA+"
     },
     {
       "equity_shock_pct": -20.0,
       "vol_shock_pct": 0.0,
-      "distance_to_default": 6.64,
-      "fat_tail_edf_pct": 0.0178,
+      "distance_to_default": 6.85,
+      "fat_tail_edf_pct": 0.0153,
       "implied_rating": "AA / AA-"
     },
     {
       "equity_shock_pct": -20.0,
       "vol_shock_pct": 25.0,
-      "distance_to_default": 5.25,
-      "fat_tail_edf_pct": 0.0532,
+      "distance_to_default": 5.42,
+      "fat_tail_edf_pct": 0.0458,
       "implied_rating": "A+ / A"
     },
     {
       "equity_shock_pct": -20.0,
       "vol_shock_pct": 50.0,
-      "distance_to_default": 4.31,
-      "fat_tail_edf_pct": 0.1287,
+      "distance_to_default": 4.46,
+      "fat_tail_edf_pct": 0.111,
       "implied_rating": "A- / BBB+"
     },
     {
       "equity_shock_pct": -20.0,
       "vol_shock_pct": 100.0,
-      "distance_to_default": 3.12,
-      "fat_tail_edf_pct": 0.5048,
+      "distance_to_default": 3.23,
+      "fat_tail_edf_pct": 0.4373,
       "implied_rating": "BBB / BBB-"
     },
     {
       "equity_shock_pct": -10.0,
       "vol_shock_pct": -25.0,
-      "distance_to_default": 9.41,
-      "fat_tail_edf_pct": 0.0033,
+      "distance_to_default": 9.71,
+      "fat_tail_edf_pct": 0.0029,
       "implied_rating": "AAA / AA+"
     },
     {
       "equity_shock_pct": -10.0,
       "vol_shock_pct": 0.0,
-      "distance_to_default": 7.0,
-      "fat_tail_edf_pct": 0.0139,
+      "distance_to_default": 7.22,
+      "fat_tail_edf_pct": 0.0119,
       "implied_rating": "AA / AA-"
     },
     {
       "equity_shock_pct": -10.0,
       "vol_shock_pct": 25.0,
-      "distance_to_default": 5.54,
-      "fat_tail_edf_pct": 0.0416,
+      "distance_to_default": 5.72,
+      "fat_tail_edf_pct": 0.0358,
       "implied_rating": "A+ / A"
     },
     {
       "equity_shock_pct": -10.0,
       "vol_shock_pct": 50.0,
-      "distance_to_default": 4.55,
-      "fat_tail_edf_pct": 0.1012,
+      "distance_to_default": 4.71,
+      "fat_tail_edf_pct": 0.0872,
       "implied_rating": "A- / BBB+"
     },
     {
       "equity_shock_pct": -10.0,
       "vol_shock_pct": 100.0,
-      "distance_to_default": 3.3,
-      "fat_tail_edf_pct": 0.4025,
+      "distance_to_default": 3.42,
+      "fat_tail_edf_pct": 0.3482,
       "implied_rating": "BBB / BBB-"
     },
     {
       "equity_shock_pct": 0.0,
       "vol_shock_pct": -25.0,
-      "distance_to_default": 9.85,
-      "fat_tail_edf_pct": 0.0027,
+      "distance_to_default": 10.16,
+      "fat_tail_edf_pct": 0.0023,
       "implied_rating": "AAA / AA+"
     },
     {
       "equity_shock_pct": 0.0,
       "vol_shock_pct": 0.0,
-      "distance_to_default": 7.33,
-      "fat_tail_edf_pct": 0.0112,
-      "implied_rating": "AA / AA-"
+      "distance_to_default": 7.56,
+      "fat_tail_edf_pct": 0.0096,
+      "implied_rating": "AAA / AA+"
     },
     {
       "equity_shock_pct": 0.0,
       "vol_shock_pct": 25.0,
-      "distance_to_default": 5.8,
-      "fat_tail_edf_pct": 0.0336,
+      "distance_to_default": 5.99,
+      "fat_tail_edf_pct": 0.0289,
       "implied_rating": "A+ / A"
     },
     {
       "equity_shock_pct": 0.0,
       "vol_shock_pct": 50.0,
-      "distance_to_default": 4.77,
-      "fat_tail_edf_pct": 0.082,
+      "distance_to_default": 4.93,
+      "fat_tail_edf_pct": 0.0706,
       "implied_rating": "A+ / A"
     },
     {
       "equity_shock_pct": 0.0,
       "vol_shock_pct": 100.0,
-      "distance_to_default": 3.46,
-      "fat_tail_edf_pct": 0.3297,
+      "distance_to_default": 3.58,
+      "fat_tail_edf_pct": 0.2848,
       "implied_rating": "BBB / BBB-"
     },
     {
       "equity_shock_pct": 15.0,
       "vol_shock_pct": -25.0,
-      "distance_to_default": 10.44,
-      "fat_tail_edf_pct": 0.002,
+      "distance_to_default": 10.77,
+      "fat_tail_edf_pct": 0.0017,
       "implied_rating": "AAA / AA+"
     },
     {
       "equity_shock_pct": 15.0,
       "vol_shock_pct": 0.0,
-      "distance_to_default": 7.77,
-      "fat_tail_edf_pct": 0.0084,
+      "distance_to_default": 8.02,
+      "fat_tail_edf_pct": 0.0072,
       "implied_rating": "AAA / AA+"
     },
     {
       "equity_shock_pct": 15.0,
       "vol_shock_pct": 25.0,
-      "distance_to_default": 6.16,
-      "fat_tail_edf_pct": 0.0254,
+      "distance_to_default": 6.36,
+      "fat_tail_edf_pct": 0.0219,
       "implied_rating": "AA / AA-"
     },
     {
       "equity_shock_pct": 15.0,
       "vol_shock_pct": 50.0,
-      "distance_to_default": 5.07,
-      "fat_tail_edf_pct": 0.0625,
+      "distance_to_default": 5.24,
+      "fat_tail_edf_pct": 0.0538,
       "implied_rating": "A+ / A"
     },
     {
       "equity_shock_pct": 15.0,
       "vol_shock_pct": 100.0,
-      "distance_to_default": 3.68,
-      "fat_tail_edf_pct": 0.2542,
-      "implied_rating": "BBB / BBB-"
+      "distance_to_default": 3.81,
+      "fat_tail_edf_pct": 0.2194,
+      "implied_rating": "A- / BBB+"
     }
   ],
   "history": [
     {
-      "date": "2025-12-19",
-      "asset_value_b": 156.753,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 6.44,
-      "fat_tail_edf_pct": 0.0205
-    },
-    {
-      "date": "2025-12-29",
-      "asset_value_b": 156.664,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 6.44,
-      "fat_tail_edf_pct": 0.0205
-    },
-    {
-      "date": "2026-01-06",
-      "asset_value_b": 160.908,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 6.54,
-      "fat_tail_edf_pct": 0.0191
-    },
-    {
-      "date": "2026-01-13",
-      "asset_value_b": 164.559,
+      "date": "2025-12-22",
+      "asset_value_b": 156.262,
       "default_barrier_b": 31.326,
       "distance_to_default": 6.62,
       "fat_tail_edf_pct": 0.018
     },
     {
-      "date": "2026-01-21",
-      "asset_value_b": 172.645,
+      "date": "2025-12-30",
+      "asset_value_b": 156.577,
       "default_barrier_b": 31.326,
-      "distance_to_default": 6.8,
-      "fat_tail_edf_pct": 0.0159
+      "distance_to_default": 6.63,
+      "fat_tail_edf_pct": 0.0179
     },
     {
-      "date": "2026-01-28",
-      "asset_value_b": 171.431,
+      "date": "2026-01-07",
+      "asset_value_b": 157.995,
       "default_barrier_b": 31.326,
-      "distance_to_default": 6.78,
-      "fat_tail_edf_pct": 0.0162
+      "distance_to_default": 6.67,
+      "fat_tail_edf_pct": 0.0175
     },
     {
-      "date": "2026-02-04",
-      "asset_value_b": 182.823,
+      "date": "2026-01-14",
+      "asset_value_b": 167.945,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 6.9,
+      "fat_tail_edf_pct": 0.0149
+    },
+    {
+      "date": "2026-01-22",
+      "asset_value_b": 170.716,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 6.96,
+      "fat_tail_edf_pct": 0.0142
+    },
+    {
+      "date": "2026-01-29",
+      "asset_value_b": 172.79,
       "default_barrier_b": 31.326,
       "distance_to_default": 7.01,
-      "fat_tail_edf_pct": 0.0137
+      "fat_tail_edf_pct": 0.0138
     },
     {
-      "date": "2026-02-11",
-      "asset_value_b": 195.072,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.25,
-      "fat_tail_edf_pct": 0.0117
-    },
-    {
-      "date": "2026-02-19",
-      "asset_value_b": 208.367,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.5,
-      "fat_tail_edf_pct": 0.01
-    },
-    {
-      "date": "2026-02-26",
-      "asset_value_b": 196.897,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.29,
-      "fat_tail_edf_pct": 0.0114
-    },
-    {
-      "date": "2026-03-05",
-      "asset_value_b": 189.14,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.14,
-      "fat_tail_edf_pct": 0.0126
-    },
-    {
-      "date": "2026-03-12",
-      "asset_value_b": 187.83,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.11,
-      "fat_tail_edf_pct": 0.0128
-    },
-    {
-      "date": "2026-03-19",
-      "asset_value_b": 182.909,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.02,
-      "fat_tail_edf_pct": 0.0137
-    },
-    {
-      "date": "2026-03-26",
-      "asset_value_b": 186.579,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.09,
-      "fat_tail_edf_pct": 0.0131
-    },
-    {
-      "date": "2026-04-02",
-      "asset_value_b": 185.101,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.06,
-      "fat_tail_edf_pct": 0.0133
-    },
-    {
-      "date": "2026-04-10",
-      "asset_value_b": 192.999,
+      "date": "2026-02-05",
+      "asset_value_b": 182.405,
       "default_barrier_b": 31.326,
       "distance_to_default": 7.21,
       "fat_tail_edf_pct": 0.012
     },
     {
-      "date": "2026-04-17",
-      "asset_value_b": 189.078,
+      "date": "2026-02-12",
+      "asset_value_b": 191.135,
       "default_barrier_b": 31.326,
-      "distance_to_default": 7.14,
-      "fat_tail_edf_pct": 0.0126
+      "distance_to_default": 7.39,
+      "fat_tail_edf_pct": 0.0107
     },
     {
-      "date": "2026-04-24",
-      "asset_value_b": 181.577,
+      "date": "2026-02-20",
+      "asset_value_b": 208.493,
       "default_barrier_b": 31.326,
-      "distance_to_default": 6.99,
-      "fat_tail_edf_pct": 0.014
+      "distance_to_default": 7.72,
+      "fat_tail_edf_pct": 0.0087
     },
     {
-      "date": "2026-05-01",
-      "asset_value_b": 185.519,
+      "date": "2026-02-27",
+      "asset_value_b": 199.655,
       "default_barrier_b": 31.326,
-      "distance_to_default": 7.07,
-      "fat_tail_edf_pct": 0.0132
+      "distance_to_default": 7.56,
+      "fat_tail_edf_pct": 0.0096
     },
     {
-      "date": "2026-05-08",
-      "asset_value_b": 184.867,
+      "date": "2026-03-06",
+      "asset_value_b": 188.886,
       "default_barrier_b": 31.326,
-      "distance_to_default": 7.05,
-      "fat_tail_edf_pct": 0.0134
+      "distance_to_default": 7.35,
+      "fat_tail_edf_pct": 0.011
     },
     {
-      "date": "2026-05-15",
-      "asset_value_b": 181.359,
+      "date": "2026-03-13",
+      "asset_value_b": 185.578,
       "default_barrier_b": 31.326,
-      "distance_to_default": 6.98,
-      "fat_tail_edf_pct": 0.014
+      "distance_to_default": 7.28,
+      "fat_tail_edf_pct": 0.0115
     },
     {
-      "date": "2026-05-22",
-      "asset_value_b": 172.548,
+      "date": "2026-03-20",
+      "asset_value_b": 180.787,
       "default_barrier_b": 31.326,
-      "distance_to_default": 6.8,
-      "fat_tail_edf_pct": 0.0159
+      "distance_to_default": 7.18,
+      "fat_tail_edf_pct": 0.0123
     },
     {
-      "date": "2026-06-01",
-      "asset_value_b": 176.128,
+      "date": "2026-03-27",
+      "asset_value_b": 182.65,
       "default_barrier_b": 31.326,
-      "distance_to_default": 6.88,
-      "fat_tail_edf_pct": 0.0151
+      "distance_to_default": 7.22,
+      "fat_tail_edf_pct": 0.012
     },
     {
-      "date": "2026-06-08",
-      "asset_value_b": 184.549,
+      "date": "2026-04-06",
+      "asset_value_b": 184.928,
       "default_barrier_b": 31.326,
-      "distance_to_default": 7.05,
-      "fat_tail_edf_pct": 0.0134
+      "distance_to_default": 7.27,
+      "fat_tail_edf_pct": 0.0116
     },
     {
-      "date": "2026-06-15",
-      "asset_value_b": 185.037,
+      "date": "2026-04-13",
+      "asset_value_b": 192.464,
       "default_barrier_b": 31.326,
-      "distance_to_default": 7.06,
-      "fat_tail_edf_pct": 0.0133
+      "distance_to_default": 7.42,
+      "fat_tail_edf_pct": 0.0105
     },
     {
-      "date": "2026-06-23",
-      "asset_value_b": 189.477,
+      "date": "2026-04-20",
+      "asset_value_b": 190.167,
       "default_barrier_b": 31.326,
-      "distance_to_default": 7.15,
-      "fat_tail_edf_pct": 0.0126
+      "distance_to_default": 7.37,
+      "fat_tail_edf_pct": 0.0108
     },
     {
-      "date": "2026-06-30",
-      "asset_value_b": 200.907,
+      "date": "2026-04-27",
+      "asset_value_b": 182.933,
       "default_barrier_b": 31.326,
-      "distance_to_default": 7.36,
-      "fat_tail_edf_pct": 0.0109
-    },
-    {
-      "date": "2026-07-08",
-      "asset_value_b": 190.772,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.17,
-      "fat_tail_edf_pct": 0.0124
-    },
-    {
-      "date": "2026-07-15",
-      "asset_value_b": 188.814,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.13,
-      "fat_tail_edf_pct": 0.0127
-    },
-    {
-      "date": "2026-07-22",
-      "asset_value_b": 193.627,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.23,
+      "distance_to_default": 7.22,
       "fat_tail_edf_pct": 0.0119
     },
     {
-      "date": "2026-07-29",
-      "asset_value_b": 194.603,
+      "date": "2026-05-04",
+      "asset_value_b": 185.818,
       "default_barrier_b": 31.326,
-      "distance_to_default": 7.24,
-      "fat_tail_edf_pct": 0.0118
+      "distance_to_default": 7.28,
+      "fat_tail_edf_pct": 0.0115
     },
     {
-      "date": "2026-08-05",
-      "asset_value_b": 194.886,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.25,
-      "fat_tail_edf_pct": 0.0117
-    },
-    {
-      "date": "2026-08-12",
-      "asset_value_b": 196.981,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.29,
-      "fat_tail_edf_pct": 0.0114
-    },
-    {
-      "date": "2026-08-19",
-      "asset_value_b": 186.428,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.09,
-      "fat_tail_edf_pct": 0.0131
-    },
-    {
-      "date": "2026-08-26",
-      "asset_value_b": 200.963,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.36,
-      "fat_tail_edf_pct": 0.0109
-    },
-    {
-      "date": "2026-09-02",
-      "asset_value_b": 218.174,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.67,
-      "fat_tail_edf_pct": 0.009
-    },
-    {
-      "date": "2026-09-10",
-      "asset_value_b": 212.665,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.57,
-      "fat_tail_edf_pct": 0.0095
-    },
-    {
-      "date": "2026-09-17",
-      "asset_value_b": 214.739,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.61,
-      "fat_tail_edf_pct": 0.0093
-    },
-    {
-      "date": "2026-09-24",
-      "asset_value_b": 217.249,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.65,
-      "fat_tail_edf_pct": 0.0091
-    },
-    {
-      "date": "2026-10-01",
-      "asset_value_b": 209.786,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.52,
-      "fat_tail_edf_pct": 0.0098
-    },
-    {
-      "date": "2026-10-08",
-      "asset_value_b": 205.827,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.45,
-      "fat_tail_edf_pct": 0.0103
-    },
-    {
-      "date": "2026-10-15",
-      "asset_value_b": 205.312,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.44,
-      "fat_tail_edf_pct": 0.0103
-    },
-    {
-      "date": "2026-10-22",
-      "asset_value_b": 203.412,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.41,
-      "fat_tail_edf_pct": 0.0106
-    },
-    {
-      "date": "2026-10-29",
-      "asset_value_b": 207.828,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.49,
-      "fat_tail_edf_pct": 0.0101
-    },
-    {
-      "date": "2026-11-05",
-      "asset_value_b": 208.721,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.5,
-      "fat_tail_edf_pct": 0.0099
-    },
-    {
-      "date": "2026-11-12",
-      "asset_value_b": 212.894,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.58,
-      "fat_tail_edf_pct": 0.0095
-    },
-    {
-      "date": "2026-11-19",
-      "asset_value_b": 198.362,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.32,
-      "fat_tail_edf_pct": 0.0112
-    },
-    {
-      "date": "2026-11-27",
-      "asset_value_b": 206.275,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.46,
-      "fat_tail_edf_pct": 0.0102
-    },
-    {
-      "date": "2026-12-04",
-      "asset_value_b": 210.567,
-      "default_barrier_b": 31.326,
-      "distance_to_default": 7.54,
-      "fat_tail_edf_pct": 0.0097
-    },
-    {
-      "date": "2026-12-11",
-      "asset_value_b": 199.529,
+      "date": "2026-05-11",
+      "asset_value_b": 188.609,
       "default_barrier_b": 31.326,
       "distance_to_default": 7.34,
       "fat_tail_edf_pct": 0.0111
     },
     {
-      "date": "2026-12-18",
-      "asset_value_b": 197.779,
+      "date": "2026-05-18",
+      "asset_value_b": 182.07,
       "default_barrier_b": 31.326,
-      "distance_to_default": 7.3,
-      "fat_tail_edf_pct": 0.0113
+      "distance_to_default": 7.21,
+      "fat_tail_edf_pct": 0.0121
+    },
+    {
+      "date": "2026-05-26",
+      "asset_value_b": 172.534,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.0,
+      "fat_tail_edf_pct": 0.0138
+    },
+    {
+      "date": "2026-06-02",
+      "asset_value_b": 186.05,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.29,
+      "fat_tail_edf_pct": 0.0114
+    },
+    {
+      "date": "2026-06-09",
+      "asset_value_b": 185.532,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.28,
+      "fat_tail_edf_pct": 0.0115
+    },
+    {
+      "date": "2026-06-16",
+      "asset_value_b": 187.678,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.32,
+      "fat_tail_edf_pct": 0.0112
+    },
+    {
+      "date": "2026-06-24",
+      "asset_value_b": 191.847,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.41,
+      "fat_tail_edf_pct": 0.0106
+    },
+    {
+      "date": "2026-07-01",
+      "asset_value_b": 199.094,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.55,
+      "fat_tail_edf_pct": 0.0097
+    },
+    {
+      "date": "2026-07-09",
+      "asset_value_b": 189.73,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.36,
+      "fat_tail_edf_pct": 0.0109
+    },
+    {
+      "date": "2026-07-16",
+      "asset_value_b": 191.367,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.4,
+      "fat_tail_edf_pct": 0.0107
+    },
+    {
+      "date": "2026-07-23",
+      "asset_value_b": 194.346,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.45,
+      "fat_tail_edf_pct": 0.0103
+    },
+    {
+      "date": "2026-07-30",
+      "asset_value_b": 191.502,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.4,
+      "fat_tail_edf_pct": 0.0106
+    },
+    {
+      "date": "2026-08-06",
+      "asset_value_b": 195.646,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.48,
+      "fat_tail_edf_pct": 0.0101
+    },
+    {
+      "date": "2026-08-13",
+      "asset_value_b": 194.983,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.47,
+      "fat_tail_edf_pct": 0.0102
+    },
+    {
+      "date": "2026-08-20",
+      "asset_value_b": 197.291,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.51,
+      "fat_tail_edf_pct": 0.0099
+    },
+    {
+      "date": "2026-08-27",
+      "asset_value_b": 197.754,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.52,
+      "fat_tail_edf_pct": 0.0098
+    },
+    {
+      "date": "2026-09-03",
+      "asset_value_b": 217.1,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.88,
+      "fat_tail_edf_pct": 0.0079
+    },
+    {
+      "date": "2026-09-11",
+      "asset_value_b": 212.066,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.79,
+      "fat_tail_edf_pct": 0.0083
+    },
+    {
+      "date": "2026-09-18",
+      "asset_value_b": 214.29,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.83,
+      "fat_tail_edf_pct": 0.0081
+    },
+    {
+      "date": "2026-09-25",
+      "asset_value_b": 216.035,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.86,
+      "fat_tail_edf_pct": 0.008
+    },
+    {
+      "date": "2026-10-02",
+      "asset_value_b": 215.102,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.84,
+      "fat_tail_edf_pct": 0.0081
+    },
+    {
+      "date": "2026-10-09",
+      "asset_value_b": 197.288,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.51,
+      "fat_tail_edf_pct": 0.0099
+    },
+    {
+      "date": "2026-10-16",
+      "asset_value_b": 202.931,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.62,
+      "fat_tail_edf_pct": 0.0092
+    },
+    {
+      "date": "2026-10-23",
+      "asset_value_b": 204.088,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.64,
+      "fat_tail_edf_pct": 0.0091
+    },
+    {
+      "date": "2026-10-30",
+      "asset_value_b": 211.996,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.79,
+      "fat_tail_edf_pct": 0.0083
+    },
+    {
+      "date": "2026-11-06",
+      "asset_value_b": 210.963,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.77,
+      "fat_tail_edf_pct": 0.0084
+    },
+    {
+      "date": "2026-11-13",
+      "asset_value_b": 211.473,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.78,
+      "fat_tail_edf_pct": 0.0084
+    },
+    {
+      "date": "2026-11-20",
+      "asset_value_b": 194.139,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.45,
+      "fat_tail_edf_pct": 0.0103
+    },
+    {
+      "date": "2026-11-30",
+      "asset_value_b": 207.542,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.7,
+      "fat_tail_edf_pct": 0.0088
+    },
+    {
+      "date": "2026-12-07",
+      "asset_value_b": 208.151,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.72,
+      "fat_tail_edf_pct": 0.0087
+    },
+    {
+      "date": "2026-12-14",
+      "asset_value_b": 198.687,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.54,
+      "fat_tail_edf_pct": 0.0097
     },
     {
       "date": "2026-12-21",
-      "asset_value_b": 198.941,
+      "asset_value_b": 198.935,
       "default_barrier_b": 31.326,
-      "distance_to_default": 7.33,
-      "fat_tail_edf_pct": 0.0112
+      "distance_to_default": 7.54,
+      "fat_tail_edf_pct": 0.0097
+    },
+    {
+      "date": "2026-12-22",
+      "asset_value_b": 199.941,
+      "default_barrier_b": 31.326,
+      "distance_to_default": 7.56,
+      "fat_tail_edf_pct": 0.0096
     }
   ],
   "audit": {
@@ -627,7 +627,7 @@
       "cash": "CashAndCashEquivalentsAtCarryingValue",
       "operating_leases": "OperatingLeaseLiability"
     },
-    "treasury_source": "FRED:DGS1 (2026-12-18)",
+    "treasury_source": "FRED:DGS1 (2026-12-21)",
     "balance_sheet_raw": {
       "short_term_debt_b": 15.102,
       "long_term_debt_b": 32.447,
