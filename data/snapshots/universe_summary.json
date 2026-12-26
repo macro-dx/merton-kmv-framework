@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T02:43:25.189161+00:00",
+  "generated_at": "2026-12-26T02:31:13.098842+00:00",
   "universe_policy": "Top 5 by weighting across XLP, XLI, and XLB (conflict-free).",
   "count": 15,
   "failures": [],
